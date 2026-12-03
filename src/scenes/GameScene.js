@@ -7,6 +7,7 @@ import {
   capitalize,
   textStyle,
   fitInside,
+  formatDuration,
 } from "../utils.js";
 import { writeSave, readSave, deleteSave } from "../save.js";
 import ScrollPanel from "../ui/ScrollPanel.js";
@@ -254,6 +255,7 @@ export default class GameScene extends Phaser.Scene {
     this.updateScoreText();
     this.updateShopState();
     this.updateTooltip();
+    this.updateStats();
   }
 
   // ==================== RULES ====================
@@ -740,11 +742,20 @@ export default class GameScene extends Phaser.Scene {
         "Clicks",
         "Points from clicks",
         "Points from buildings",
+        "Total produced",
       ].join("\n"),
       { ...textStyle(26), lineSpacing: 14 },
     );
 
-    this.statsPanel.content.add(this.statsLabels);
+    this.statsValues = this.add
+      .text(STATS_X + STATS_WIDTH - 28, STATS_LIST_Y + 10, "", {
+        ...textStyle(26, "#ffd66b"),
+        lineSpacing: 14,
+        align: "right",
+      })
+      .setOrigin(1, 0);
+
+    this.statsPanel.content.add([this.statsLabels, this.statsValues]);
     this.statsPanel.setContentHeight(this.statsLabels.height + 20);
     this.statsOpen = false;
     this.statsFrame.setX(STATS_SLIDE);
@@ -773,6 +784,32 @@ export default class GameScene extends Phaser.Scene {
       ease: "Cubic.out",
       onComplete: () => this.statsPanel.setEnabled(this.statsOpen),
     });
+  }
+
+  updateStats() {
+    if (!this.statsOpen) return;
+
+    let buildingsOwned = 0;
+    let buildingsProduced = 0;
+
+    for (const building of this.buildings) {
+      buildingsOwned += building.count;
+      buildingsProduced += building.produced;
+    }
+
+    this.statsValues.setText(
+      [
+        formatNumber(this.score),
+        formatDuration(Date.now() - this.startedAt),
+        `${buildingsOwned}`,
+        compactNumber.format(this.getTotalProduction()),
+        formatNumber(this.getClickPower()),
+        `${this.clickCount}`,
+        formatNumber(this.clickProduced),
+        formatNumber(buildingsProduced),
+        formatNumber(this.totalProduced),
+      ].join("\n"),
+    );
   }
 
   // ==================== SAVE ====================
