@@ -47,6 +47,7 @@ export const STATS_WIDTH = SHOP_WIDTH + 110;
 export const STATS_HEIGHT = GAME_HEIGHT - 20 - STATS_Y;
 export const STATS_LIST_Y = STATS_Y + 90;
 export const STATS_LIST_HEIGHT = STATS_HEIGHT - 110;
+export const STATS_SLIDE = GAME_WIDTH - STATS_X;
 
 export const TOOLTIP_WIDTH = 620;
 export const TOOLTIP_MIN_Y = 290;

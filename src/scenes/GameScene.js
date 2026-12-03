@@ -51,6 +51,7 @@ import {
   STATS_HEIGHT,
   STATS_LIST_Y,
   STATS_LIST_HEIGHT,
+  STATS_SLIDE,
 } from "../constants.js";
 
 export default class GameScene extends Phaser.Scene {
@@ -745,6 +746,33 @@ export default class GameScene extends Phaser.Scene {
 
     this.statsPanel.content.add(this.statsLabels);
     this.statsPanel.setContentHeight(this.statsLabels.height + 20);
+    this.statsOpen = false;
+    this.statsFrame.setX(STATS_SLIDE);
+    this.statsPanel.content.setX(STATS_SLIDE);
+    this.statsPanel.setEnabled(false);
+
+    this.statsButton = this.add
+      .text(STATS_X + STATS_WIDTH, STATS_Y / 2, "Stats", textStyle(30))
+      .setOrigin(1, 0.5)
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.toggleStats());
+  }
+
+  toggleStats() {
+    this.statsOpen = !this.statsOpen;
+
+    this.statsPanel.setEnabled(false);
+    this.shopPanel.setEnabled(!this.statsOpen);
+    this.villagePanel.setEnabled(!this.statsOpen);
+
+    this.tweens.killTweensOf(this.statsFrame);
+    this.tweens.add({
+      targets: [this.statsFrame, this.statsPanel.content],
+      x: this.statsOpen ? 0 : STATS_SLIDE,
+      duration: 400,
+      ease: "Cubic.out",
+      onComplete: () => this.statsPanel.setEnabled(this.statsOpen),
+    });
   }
 
   // ==================== SAVE ====================
