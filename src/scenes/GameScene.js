@@ -45,6 +45,12 @@ import {
   VILLAGE_MAX_COPIES,
   PORTAL_X,
   PORTAL_Y,
+  STATS_X,
+  STATS_Y,
+  STATS_WIDTH,
+  STATS_HEIGHT,
+  STATS_LIST_Y,
+  STATS_LIST_HEIGHT,
 } from "../constants.js";
 
 export default class GameScene extends Phaser.Scene {
@@ -100,6 +106,8 @@ export default class GameScene extends Phaser.Scene {
     this.score = 0;
     this.totalProduced = 0;
     this.clickProduced = 0;
+    this.clickCount = 0;
+    this.startedAt = Date.now();
 
     this.buildings = BUILDINGS.map((b) => ({ ...b, count: 0, produced: 0 }));
     this.upgrades = UPGRADES.map((u) => ({ ...u, bought: false })).sort(
@@ -170,6 +178,8 @@ export default class GameScene extends Phaser.Scene {
     this.buildings.forEach((building, index) => {
       this.makeVillageRow(building, index);
     });
+
+    this.makeStatsPanel();
 
     // Tooltip, hidden until a card or a tile is hovered
     this.tooltipFrame = this.add
@@ -316,6 +326,7 @@ export default class GameScene extends Phaser.Scene {
         const gain = this.getClickPower();
         this.earnPoints(gain);
         this.clickProduced += gain;
+        this.clickCount++;
         this.playClickEffects(pointer, gain);
       });
   }
@@ -631,6 +642,7 @@ export default class GameScene extends Phaser.Scene {
       `Cost: ${formatNumber(this.getCost(building))} points`,
       `Each: ${compactNumber.format(each)} points/s`,
       `Total: ${compactNumber.format(each * building.count)} points/s`,
+      `Produced: ${formatNumber(building.produced)} points`,
     ].join("\n");
   }
 
@@ -679,6 +691,62 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // ==================== STATS ====================
+  // The panel opened by the Stats button. It slides in from the right, over the shop.
+
+  makeStatsPanel() {
+    const background = this.add
+      .graphics()
+      .fillStyle(0x1a0f2e, 0.95)
+      .fillRoundedRect(STATS_X, STATS_Y, STATS_WIDTH, STATS_HEIGHT, 16)
+      .lineStyle(3, 0xffd66b)
+      .strokeRoundedRect(STATS_X, STATS_Y, STATS_WIDTH, STATS_HEIGHT, 16);
+
+    const title = this.add
+      .text(
+        STATS_X + STATS_WIDTH / 2,
+        STATS_Y + 45,
+        "Stats",
+        textStyle(40, "#ffd66b"),
+      )
+      .setOrigin(0.5);
+
+    const blocker = this.add
+      .zone(STATS_X, STATS_Y, STATS_WIDTH, STATS_HEIGHT)
+      .setOrigin(0)
+      .setInteractive();
+
+    this.statsFrame = this.add.container(0, 0, [background, title, blocker]);
+
+    this.statsPanel = new ScrollPanel(
+      this,
+      STATS_X,
+      STATS_LIST_Y,
+      STATS_WIDTH,
+      STATS_LIST_HEIGHT,
+      100,
+    );
+
+    this.statsLabels = this.add.text(
+      STATS_X + 28,
+      STATS_LIST_Y + 10,
+      [
+        "Points",
+        "Playing for",
+        "Buildings owned",
+        "Points per second",
+        "Click power",
+        "Clicks",
+        "Points from clicks",
+        "Points from buildings",
+      ].join("\n"),
+      { ...textStyle(26), lineSpacing: 14 },
+    );
+
+    this.statsPanel.content.add(this.statsLabels);
+    this.statsPanel.setContentHeight(this.statsLabels.height + 20);
+  }
+
   // ==================== SAVE ====================
   // The game saves itself every 5 seconds (see the timer in create()), and loads the save when the scene starts.
 
@@ -688,6 +756,8 @@ export default class GameScene extends Phaser.Scene {
       score: this.score,
       totalProduced: this.totalProduced,
       clickProduced: this.clickProduced,
+      clickCount: this.clickCount,
+      startedAt: this.startedAt,
       buildings: this.buildings.map((building) => ({
         id: building.id,
         count: building.count,
@@ -706,6 +776,8 @@ export default class GameScene extends Phaser.Scene {
     this.score = save.score ?? this.score;
     this.totalProduced = save.totalProduced ?? this.totalProduced;
     this.clickProduced = save.clickProduced ?? this.clickProduced;
+    this.clickCount = save.clickCount ?? this.clickCount;
+    this.startedAt = save.startedAt ?? this.startedAt;
 
     for (const savedBuilding of save.buildings) {
       const buildingToRestore = this.findBuildingById(savedBuilding.id);
