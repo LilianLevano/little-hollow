@@ -40,3 +40,10 @@ export function formatDuration(ms) {
   if (hours > 0) return `${hours}h ${minutes}m`;
   return `${minutes}m ${seconds}s`;
 }
+
+export function pointOnImage(image, spot) {
+  return {
+    x: image.x + (spot[0] - 0.5) * image.displayWidth,
+    y: image.y + (spot[1] - 0.5) * image.displayHeight,
+  };
+}

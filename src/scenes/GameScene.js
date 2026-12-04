@@ -8,6 +8,7 @@ import {
   textStyle,
   fitInside,
   formatDuration,
+  pointOnImage,
 } from "../utils.js";
 import { writeSave, readSave, deleteSave } from "../save.js";
 import ScrollPanel from "../ui/ScrollPanel.js";
@@ -53,6 +54,12 @@ import {
   STATS_LIST_Y,
   STATS_LIST_HEIGHT,
   STATS_SLIDE,
+  ISLAND_X,
+  ISLAND_Y,
+  ISLAND_MAX_WIDTH,
+  ISLAND_MAX_HEIGHT,
+  ISLAND_BUILDING_SIZE,
+  ISLAND_DARK_TINT,
 } from "../constants.js";
 
 export default class GameScene extends Phaser.Scene {
@@ -167,19 +174,18 @@ export default class GameScene extends Phaser.Scene {
       this.makeUpgradeTile(upgrade);
     });
 
-    // The village scrolls in the middle column, in a window as high as the shop list
-    this.villagePanel = new ScrollPanel(
-      this,
-      VILLAGE_X,
-      VILLAGE_Y,
-      VILLAGE_WIDTH,
-      VILLAGE_HEIGHT,
-      VILLAGE_ROW_HEIGHT + VILLAGE_ROW_GAP,
+    // Middle column: the little island, as big as it can be without leaving the column
+    this.island = this.add.image(ISLAND_X, ISLAND_Y, "little-island");
+    this.island.setScale(
+      Math.min(
+        ISLAND_MAX_WIDTH / this.island.width,
+        ISLAND_MAX_HEIGHT / this.island.height,
+      ),
     );
 
-    this.buildings.forEach((building, index) => {
-      this.makeVillageRow(building, index);
-    });
+    for (const building of this.buildings) {
+      this.makeIslandZone(building);
+    }
 
     this.makeStatsPanel();
 
@@ -383,6 +389,40 @@ export default class GameScene extends Phaser.Scene {
   // ==================== VILLAGE ====================
   // Middle column: one row per type of building the player owns, with a copy of the building for each one bought.
 
+  // One building on its zone of the little island
+  makeIslandZone(building) {
+    const { x, y } = pointOnImage(this.island, building.islandSpot);
+    building.islandImage = fitInside(
+      this.add.image(x, y, building.icon).setOrigin(0.5, 0.75),
+      ISLAND_BUILDING_SIZE * this.island.scale,
+    );
+
+    this.updateIslandZone(building, false);
+  }
+
+  updateIslandZone(building, animate) {
+    const image = building.islandImage;
+
+    if (building.count === 0) {
+      image.setTint(ISLAND_DARK_TINT);
+      return;
+    }
+
+    image.clearTint();
+
+    if (animate) {
+      const size = image.scale;
+      image.setScale(size * 0.6);
+      this.tweens.add({
+        targets: image,
+        scale: size,
+        duration: 400,
+        ease: "Back.out",
+      });
+      this.particles.explode(10, image.x, image.y);
+    }
+  }
+
   makeVillageRow(building, index) {
     const y = VILLAGE_Y + index * (VILLAGE_ROW_HEIGHT + VILLAGE_ROW_GAP);
 
@@ -505,7 +545,9 @@ export default class GameScene extends Phaser.Scene {
     if (this.score >= cost) {
       this.addScore(-cost);
       building.count++;
-      this.updateVillageRow(building, true);
+      if (building.count === 1) {
+        this.updateIslandZone(building, true);
+      }
       this.particles.explode(
         8,
         building.row.x,
@@ -774,8 +816,6 @@ export default class GameScene extends Phaser.Scene {
 
     this.statsPanel.setEnabled(false);
     this.shopPanel.setEnabled(!this.statsOpen);
-    this.villagePanel.setEnabled(!this.statsOpen);
-
     this.tweens.killTweensOf(this.statsFrame);
     this.tweens.add({
       targets: [this.statsFrame, this.statsPanel.content],

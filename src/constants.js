@@ -66,6 +66,18 @@ export const VILLAGE_COPY_X = 56;
 export const VILLAGE_COPY_STEP = 60;
 export const VILLAGE_MAX_COPIES = 13;
 
+// Middle: the little island. It is as big as it can be in the middle column, with a margin above and below, and centered in it.
+export const ISLAND_X = VILLAGE_X + VILLAGE_WIDTH / 2;
+export const ISLAND_Y = GAME_HEIGHT / 2;
+export const ISLAND_MAX_WIDTH = VILLAGE_WIDTH;
+export const ISLAND_MAX_HEIGHT = GAME_HEIGHT - 40;
+
+// Size of a building on its zone, in pixels of the original image (a zone is about 250 px wide)
+export const ISLAND_BUILDING_SIZE = 200;
+
+// Tint of a building the player doesn't own yet: its colors are multiplied by this one (0x404040 keeps about 25% of the light)
+export const ISLAND_DARK_TINT = 0x404040;
+
 // Scrolling lists (shop and village): how close to an edge the items start to fade out
 export const SCROLL_FADE = 64;
 

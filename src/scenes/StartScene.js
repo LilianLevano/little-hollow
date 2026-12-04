@@ -17,6 +17,8 @@ export default class StartScene extends Phaser.Scene {
     this.load.image("upgrade-contour", `${ASSETS}/upgrade-contour.png`);
     this.load.image("rubis", `${ASSETS}/rubis.png`);
     this.load.image("score-contour", `${ASSETS}/score-contour.png`);
+    this.load.image("little-island", `${ASSETS}/little-island.png`);
+    this.load.image("big-island", `${ASSETS}/big-island.png`);
 
     for (const building of BUILDINGS) {
       this.load.image(
@@ -77,13 +79,13 @@ export default class StartScene extends Phaser.Scene {
     glow.destroy();
 
     const portal = this.make.graphics();
-    for (let radius = 64; radius > 0; radius -= 2){
+    for (let radius = 64; radius > 0; radius -= 2) {
       portal.fillStyle(0xb430f3, 0.06);
       portal.fillCircle(64, 64, radius);
     }
     portal.generateTexture("portal-glow", 128, 128);
     portal.destroy();
-    
+
     this.cameras.main
       .setZoom(RENDER_SCALE)
       .centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
