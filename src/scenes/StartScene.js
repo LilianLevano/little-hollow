@@ -94,6 +94,22 @@ export default class StartScene extends Phaser.Scene {
     shadow.generateTexture("zone-shadow", 128, 128);
     shadow.destroy();
 
+    const beam = this.make.graphics();
+    for (let i = 0; i < 10; i++) {
+      const t = 1 - i / 10; // 1, 0.9, … 0.1: each layer is shorter and narrower than the one before
+      beam.fillStyle(0xfff2cc, 0.1);
+      beam.fillTriangle(
+        32,
+        256,
+        32 - 32 * t * t,
+        256 - 256 * t,
+        32 + 32 * t * t,
+        256 - 256 * t,
+      );
+    }
+    beam.generateTexture("spotlight", 64, 256);
+    beam.destroy();
+
     this.cameras.main
       .setZoom(RENDER_SCALE)
       .centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);

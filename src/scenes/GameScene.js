@@ -54,6 +54,12 @@ import {
   ZOOM_BUTTON_SPOT,
   ZONE_SHADOW_WIDTH,
   ZONE_SHADOW_HEIGHT,
+  SPOTLIGHT_WIDTH,
+  SPOTLIGHT_HEIGHT,
+  SPOTLIGHT_ALPHA,
+  SPOTLIGHT_OFFSET,
+  SPOTLIGHT_TILT,
+  SPOTLIGHT_SWEEP,
 } from "../constants.js";
 
 export default class GameScene extends Phaser.Scene {
@@ -407,6 +413,12 @@ export default class GameScene extends Phaser.Scene {
         ZONE_SHADOW_HEIGHT * this.island.scale,
       );
 
+    const offset = SPOTLIGHT_OFFSET * this.island.scale;
+    building.spotlights = [
+      this.makeSpotlight(x - offset, y, -SPOTLIGHT_TILT),
+      this.makeSpotlight(x + offset, y, SPOTLIGHT_TILT),
+    ];
+
     building.islandImage = fitInside(
       this.add.image(x, y, building.icon).setOrigin(0.5, 0.75),
       ISLAND_BUILDING_SIZE * this.island.scale,
@@ -440,9 +452,45 @@ export default class GameScene extends Phaser.Scene {
         alpha: 0,
         duration: 500,
       });
+
+      this.tweens.add({
+        targets: building.spotlights,
+        alpha: SPOTLIGHT_ALPHA,
+        duration: 500,
+        delay: 300,
+      });
     } else {
       building.islandShadow.setAlpha(0);
+      for (const beam of building.spotlights) {
+        beam.setAlpha(SPOTLIGHT_ALPHA);
+      }
     }
+  }
+
+  // A searchlight beam that rises from (x, y) towards the sky, leaning by `angle` degrees and swaying a little around it.
+  // It stays hidden (alpha 0) until its zone lights up.
+  makeSpotlight(x, y, angle) {
+    const beam = this.add
+      .image(x, y, "spotlight")
+      .setOrigin(0.5, 1)
+      .setDisplaySize(
+        SPOTLIGHT_WIDTH * this.island.scale,
+        SPOTLIGHT_HEIGHT * this.island.scale,
+      )
+      .setBlendMode("ADD")
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: beam,
+      angle: { from: angle - SPOTLIGHT_SWEEP, to: angle + SPOTLIGHT_SWEEP },
+      duration: Phaser.Math.Between(2500, 4000),
+      ease: "Sine.inOut",
+      yoyo: true,
+      repeat: -1,
+      delay: Phaser.Math.Between(0, 2000),
+    });
+
+    return beam;
   }
 
   // ==================== SHOP ====================

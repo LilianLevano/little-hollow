@@ -76,6 +76,16 @@ export const ZONE_SHADOW_HEIGHT = 160;
 export const CLEARING_SHADOW_WIDTH = 340;
 export const CLEARING_SHADOW_HEIGHT = 200;
 
+// The two searchlights of a lit zone on the little island. Sizes are in pixels of the original image, like the zones.
+// Each lamp stands SPOTLIGHT_OFFSET to the left or right of the zone, its beam leans outwards by SPOTLIGHT_TILT degrees
+// and sways SPOTLIGHT_SWEEP degrees to each side of that lean.
+export const SPOTLIGHT_WIDTH = 90;
+export const SPOTLIGHT_HEIGHT = 450;
+export const SPOTLIGHT_ALPHA = 0.5;
+export const SPOTLIGHT_OFFSET = 70;
+export const SPOTLIGHT_TILT = 15;
+export const SPOTLIGHT_SWEEP = 10;
+
 // The button that opens the big view, on the top right corner of the little island (in proportion of the image, like islandSpot)
 export const ZOOM_BUTTON_SPOT = [0.92, 0.05];
 
