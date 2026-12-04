@@ -11,17 +11,31 @@ const SPRITE_SIZE = 96;
 const WARMUP_TIME = 3000;
 const MEASURE_TIME = 10000;
 
+// The animations the test can add on top of the moving sprites (?anim=...). "none" is the first test.
+const ANIM_MODES = ["none", "tweens", "particles", "all"];
+
+// Particles live 4 to 8 s, like the fireflies of the game (6 s on average)
+const PARTICLE_LIFESPAN = { min: 4000, max: 8000 };
+
 // Performance test (card 24): N building sprites move around and the FPS are measured.
 // Only started with ?bench=N in the URL (see main.js): the normal game never uses it.
+// ?anim=tweens|particles|all adds animations that Phaser runs itself, like in the game.
 export default class BenchScene extends Phaser.Scene {
   constructor() {
     super("BenchScene");
   }
 
   init() {
-    // ?bench=200 -> 200 sprites. A missing or wrong number falls back to 200.
     const params = new URLSearchParams(window.location.search);
+
+    // ?bench=200 -> 200 sprites. A missing or wrong number falls back to 200.
     this.spriteCount = Number(params.get("bench")) || 200;
+
+    // ?anim=tweens -> which animations run on top of the sprites. Missing or unknown -> "none".
+    const mode = params.get("anim");
+    this.animMode = ANIM_MODES.includes(mode) ? mode : "none";
+    this.useTweens = this.animMode === "tweens" || this.animMode === "all";
+    this.useParticles = this.animMode === "particles" || this.animMode === "all";
   }
 
   preload() {
@@ -52,7 +66,18 @@ export default class BenchScene extends Phaser.Scene {
       .text(20, 20, `Bench: ${this.spriteCount} sprites`, textStyle(32))
       .setDepth(10);
 
+    // Particles first, so they stay behind the sprites (like the fireflies in the game)
+    if (this.useParticles) this.makeParticles();
     this.makeSprites();
+
+    // How many tweens and particles are running, counted once per second: the text then
+    // changes once per second instead of every frame, so it doesn't weigh on the measure
+    this.countAnimations();
+    this.time.addEvent({
+      delay: 1000,
+      loop: true,
+      callback: () => this.countAnimations(),
+    });
 
     // The measure goes through 3 phases: "warmup" -> "measure" -> "done"
     this.phase = "warmup";
@@ -85,6 +110,21 @@ export default class BenchScene extends Phaser.Scene {
       );
       fitInside(sprite, SPRITE_SIZE);
 
+      if (this.useTweens) {
+        // Like the portal glow in the game: grows and fades, then back, forever.
+        // A random duration and delay, so the sprites don't all pulse together.
+        this.tweens.add({
+          targets: sprite,
+          scale: sprite.scale * 1.3,
+          alpha: 0.5,
+          duration: Phaser.Math.Between(1500, 2500),
+          delay: Phaser.Math.Between(0, 2500),
+          ease: "Sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+      }
+
       this.movers.push({
         sprite,
         speedX: Phaser.Math.Between(100, 300) * Phaser.Math.RND.sign(),
@@ -107,6 +147,52 @@ export default class BenchScene extends Phaser.Scene {
       if (sprite.y < 0) mover.speedY = Math.abs(mover.speedY);
       if (sprite.y > GAME_HEIGHT) mover.speedY = -Math.abs(mover.speedY);
     }
+  }
+
+  // ==================== PARTICLES ====================
+
+  // The firefly texture is drawn by StartScene, which doesn't run in the test: same drawing here
+  makeFireflyTexture() {
+    const glow = this.make.graphics();
+    for (let radius = 16; radius > 0; radius -= 2) {
+      glow.fillStyle(0xffd66b, 0.15);
+      glow.fillCircle(16, 16, radius);
+    }
+    glow.fillStyle(0xffffff, 1);
+    glow.fillCircle(16, 16, 3);
+    glow.generateTexture("firefly", 32, 32);
+    glow.destroy();
+  }
+
+  // Fireflies like in the game, but about N of them alive at once instead of about 15
+  makeParticles() {
+    this.makeFireflyTexture();
+
+    // Alive particles = particles born per ms x how long they live.
+    // One particle every (average lifespan / N) ms -> about N alive at once.
+    const averageLifespan = (PARTICLE_LIFESPAN.min + PARTICLE_LIFESPAN.max) / 2;
+
+    this.emitter = this.add.particles(0, 0, "firefly", {
+      x: { min: 0, max: GAME_WIDTH },
+      y: { min: 0, max: GAME_HEIGHT },
+      lifespan: PARTICLE_LIFESPAN,
+      speedX: { min: -20, max: 20 },
+      speedY: { min: -30, max: -5 },
+      scale: { min: 0.4, max: 1 },
+      alpha: { values: [0, 0.8, 0.3, 0.9, 0] },
+      blendMode: "ADD",
+      frequency: averageLifespan / this.spriteCount,
+      quantity: 1,
+      // Runs the emitter 8 s ahead when it is made: the screen is already full at the start
+      advance: PARTICLE_LIFESPAN.max,
+    });
+  }
+
+  countAnimations() {
+    this.tweenCount = this.tweens.getTweens().length;
+    this.particleCount = this.emitter
+      ? this.emitter.getAliveParticleCount()
+      : 0;
   }
 
   // ==================== MEASURE ====================
@@ -155,15 +241,21 @@ export default class BenchScene extends Phaser.Scene {
       status = `measuring, ${left} s left`;
     }
 
-    // setText only redraws the text when it changes: about twice a second here
+    // setText only redraws the text when it changes: a few times a second here
     this.infoText.setText(
-      `Bench: ${this.spriteCount} sprites | ${status} | actualFps: ${Math.round(this.game.loop.actualFps)}`,
+      [
+        `Bench: ${this.spriteCount} sprites | anim: ${this.animMode} | tweens: ${this.tweenCount} | particles: ${this.particleCount}`,
+        `${status} | actualFps: ${Math.round(this.game.loop.actualFps)}`,
+      ].join("\n"),
     );
   }
 
   // ==================== RESULTS ====================
 
   showResults() {
+    // The counts at the very end of the measure
+    this.countAnimations();
+
     const averageFps = ((this.frames * 1000) / this.phaseTime).toFixed(1);
     const minFps = this.minFps.toFixed(1);
     const longestFrameMs = this.longestFrame.toFixed(1);
@@ -173,6 +265,9 @@ export default class BenchScene extends Phaser.Scene {
 
     console.table({
       sprites: this.spriteCount,
+      animations: this.animMode,
+      tweens: this.tweenCount,
+      particles: this.particleCount,
       averageFps,
       minFps,
       longestFrameMs,
@@ -181,13 +276,14 @@ export default class BenchScene extends Phaser.Scene {
       canvas,
       gpu: this.getGpuName(),
     });
-    // One line ready to paste in a Markdown table
+    // One line ready to paste in a Markdown table: | Sprites | Animaties | Gem. FPS | Min. FPS | Langste frame |
     console.log(
-      `| ${this.spriteCount} | ${averageFps} | ${minFps} | ${longestFrameMs} |`,
+      `| ${this.spriteCount} | ${this.animMode} | ${averageFps} | ${minFps} | ${longestFrameMs} |`,
     );
 
     const lines = [
-      `${this.spriteCount} sprites`,
+      `${this.spriteCount} sprites, anim: ${this.animMode}`,
+      `Tweens: ${this.tweenCount}, particles: ${this.particleCount}`,
       `Average: ${averageFps} FPS`,
       `Minimum: ${minFps} FPS`,
       `Longest frame: ${longestFrameMs} ms`,
@@ -196,7 +292,7 @@ export default class BenchScene extends Phaser.Scene {
     ];
 
     this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 900, 520, 0x1a0f2e, 0.9)
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 900, 600, 0x1a0f2e, 0.9)
       .setDepth(20);
     this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT / 2, lines.join("\n"), {
