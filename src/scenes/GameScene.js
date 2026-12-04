@@ -36,16 +36,6 @@ import {
   TOOLTIP_MIN_Y,
   TOOLTIP_LEFT,
   SCORE_FRAME_SCALE,
-  VILLAGE_X,
-  VILLAGE_Y,
-  VILLAGE_WIDTH,
-  VILLAGE_HEIGHT,
-  VILLAGE_ROW_HEIGHT,
-  VILLAGE_ROW_GAP,
-  VILLAGE_ICON,
-  VILLAGE_COPY_X,
-  VILLAGE_COPY_STEP,
-  VILLAGE_MAX_COPIES,
   PORTAL_X,
   PORTAL_Y,
   STATS_X,
@@ -436,72 +426,6 @@ export default class GameScene extends Phaser.Scene {
       });
       this.particles.explode(10, image.x, image.y);
     }
-  }
-
-  makeVillageRow(building, index) {
-    const y = VILLAGE_Y + index * (VILLAGE_ROW_HEIGHT + VILLAGE_ROW_GAP);
-
-    const band = this.add
-      .graphics()
-      .fillStyle(0x1a0f2e, 0.6)
-      .fillRoundedRect(0, 0, VILLAGE_WIDTH, VILLAGE_ROW_HEIGHT, 16);
-    building.villageCount = this.add
-      .text(VILLAGE_WIDTH - 12, VILLAGE_ROW_HEIGHT / 2, "", textStyle(34))
-      .setOrigin(1, 0.5);
-
-    building.villageRow = this.add.container(VILLAGE_X, y, [
-      band,
-      building.villageCount,
-    ]);
-    this.villagePanel.content.add(building.villageRow);
-    building.villageCopies = 0;
-    this.updateVillageRow(building, false);
-  }
-
-  updateVillageRow(building, animate) {
-    const row = building.villageRow;
-    row.setVisible(building.count > 0);
-    building.villageCount.setText(`x${building.count}`);
-
-    while (
-      building.villageCopies < Math.min(building.count, VILLAGE_MAX_COPIES)
-    ) {
-      const i = building.villageCopies;
-      const x = VILLAGE_COPY_X + i * VILLAGE_COPY_STEP;
-      const y = VILLAGE_ROW_HEIGHT - 8 - (i % 2) * 8;
-      const copy = fitInside(
-        this.add.image(x, y, building.icon).setOrigin(0.5, 1),
-        VILLAGE_ICON,
-      );
-
-      row.add(copy);
-
-      if (animate) {
-        const size = copy.scale;
-        copy.setScale(0);
-        this.tweens.add({
-          targets: copy,
-          scale: size,
-          duration: 300,
-          ease: "Back.out",
-        });
-      }
-      building.villageCopies++;
-    }
-    row.bringToTop(building.villageCount);
-
-    // A new type of building adds a row: the village may now be taller than its window
-    this.villagePanel.setContentHeight(this.getVillageHeight());
-  }
-
-  // Height of the village, from its first row down to the last row the player owns (empty rows below don't count)
-  getVillageHeight() {
-    const lastOwned = this.buildings.findLastIndex(
-      (building) => building.count > 0,
-    );
-    return (
-      (lastOwned + 1) * (VILLAGE_ROW_HEIGHT + VILLAGE_ROW_GAP) - VILLAGE_ROW_GAP
-    );
   }
 
   // ==================== SHOP ====================

@@ -56,15 +56,7 @@ export const TOOLTIP_LEFT = SHOP_X - 12 - TOOLTIP_WIDTH;
 // Middle: the village, one row per type of building (like Cookie Clicker), up to the shop.
 // It scrolls in a window as high as the shop list, so both lists line up.
 export const VILLAGE_X = 515;
-export const VILLAGE_Y = BUILDINGS_Y;
 export const VILLAGE_WIDTH = SHOP_X - 16 - VILLAGE_X;
-export const VILLAGE_HEIGHT = SHOP_LIST_HEIGHT;
-export const VILLAGE_ROW_HEIGHT = 124;
-export const VILLAGE_ROW_GAP = 8;
-export const VILLAGE_ICON = 104;
-export const VILLAGE_COPY_X = 56;
-export const VILLAGE_COPY_STEP = 60;
-export const VILLAGE_MAX_COPIES = 13;
 
 // Middle: the little island. It is as big as it can be in the middle column, with a margin above and below, and centered in it.
 export const ISLAND_X = VILLAGE_X + VILLAGE_WIDTH / 2;
