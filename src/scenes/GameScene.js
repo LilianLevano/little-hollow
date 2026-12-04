@@ -9,6 +9,7 @@ import {
   fitInside,
   formatDuration,
   pointOnImage,
+  makeRoundButton,
 } from "../utils.js";
 import { writeSave, readSave, deleteSave } from "../save.js";
 import ScrollPanel from "../ui/ScrollPanel.js";
@@ -60,6 +61,7 @@ import {
   ISLAND_MAX_HEIGHT,
   ISLAND_BUILDING_SIZE,
   ISLAND_DARK_TINT,
+  ZOOM_BUTTON_SPOT,
 } from "../constants.js";
 
 export default class GameScene extends Phaser.Scene {
@@ -186,6 +188,19 @@ export default class GameScene extends Phaser.Scene {
     for (const building of this.buildings) {
       this.makeIslandZone(building);
     }
+
+    const zoom = pointOnImage(this.island, ZOOM_BUTTON_SPOT);
+    makeRoundButton(
+      this,
+      zoom.x,
+      zoom.y,
+      (icon) =>
+        icon
+          .strokeCircle(-5, -5, 12)
+          .lineStyle(6, 0xffd66b)
+          .lineBetween(4, 4, 15, 15),
+      () => this.scene.launch("VillageScene", { buildings: this.buildings }),
+    );
 
     this.makeStatsPanel();
 

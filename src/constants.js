@@ -78,6 +78,39 @@ export const ISLAND_BUILDING_SIZE = 200;
 // Tint of a building the player doesn't own yet: its colors are multiplied by this one (0x404040 keeps about 25% of the light)
 export const ISLAND_DARK_TINT = 0x404040;
 
+// The button that opens the big view, on the top right corner of the little island (in proportion of the image, like islandSpot)
+export const ZOOM_BUTTON_SPOT = [0.92, 0.05];
+
+// The big view of the village (VillageScene): its close button, in the top right corner of the screen
+export const BIG_VIEW_CLOSE_X = GAME_WIDTH - 60;
+export const BIG_VIEW_CLOSE_Y = 60;
+
+// The big island, as big as it can be with a margin around it
+export const BIG_ISLAND_MAX_WIDTH = GAME_WIDTH - 80;
+export const BIG_ISLAND_MAX_HEIGHT = GAME_HEIGHT - 80;
+
+// Size of a building in its clearing, in pixels of the original image (a clearing is about 300 x 170 px)
+export const BIG_BUILDING_SIZE = 80;
+
+// A clearing of the big island is about 300 x 170 px in the original image. The copies of a building stand on these slots,
+// in proportion of the clearing ([0, 0] = its center), filled from the center outwards: 3 staggered rows of 4.
+export const CLEARING_WIDTH = 300;
+export const CLEARING_HEIGHT = 170;
+export const CLEARING_SLOTS = [
+  [-0.05, 0],
+  [0.15, 0],
+  [0.05, -0.28],
+  [0.05, 0.28],
+  [-0.15, -0.28],
+  [-0.15, 0.28],
+  [-0.25, 0],
+  [0.25, -0.28],
+  [0.25, 0.28],
+  [0.35, 0],
+  [-0.35, -0.28],
+  [-0.35, 0.28],
+];
+
 // Scrolling lists (shop and village): how close to an edge the items start to fade out
 export const SCROLL_FADE = 64;
 

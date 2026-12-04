@@ -4,6 +4,7 @@ import "./style.css";
 import GameScene from "./scenes/GameScene.js";
 import StartScene from "./scenes/StartScene.js";
 import BenchScene from "./scenes/BenchScene.js";
+import VillageScene from "./scenes/VillageScene.js";
 import { FONT, GAME_WIDTH, GAME_HEIGHT, RENDER_SCALE } from "./constants.js";
 import { setupHardwareWarning } from "./hwWarning.js";
 
@@ -20,7 +21,7 @@ const config = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: isBench ? [BenchScene] : [StartScene, GameScene],
+  scene: isBench ? [BenchScene] : [StartScene, GameScene, VillageScene],
 };
 
 // Text is drawn once on a canvas: the font has to be ready before the game starts

@@ -6,6 +6,7 @@ export const BUILDINGS = [
     cost: 15,
     production: 0.3,
     islandSpot: [0.32, 0.12],
+    clearingSpot: [0.2, 0.595],
   },
   {
     id: 2,
@@ -14,6 +15,7 @@ export const BUILDINGS = [
     cost: 65,
     production: 1.0,
     islandSpot: [0.69, 0.12],
+    clearingSpot: [0.18, 0.245],
   },
   {
     id: 3,
@@ -22,6 +24,7 @@ export const BUILDINGS = [
     cost: 338,
     production: 5.0,
     islandSpot: [0.5, 0.23],
+    clearingSpot: [0.29, 0.425],
   },
   {
     id: 4,
@@ -30,6 +33,7 @@ export const BUILDINGS = [
     cost: 3296,
     production: 25,
     islandSpot: [0.27, 0.365],
+    clearingSpot: [0.45, 0.235],
   },
   {
     id: 5,
@@ -38,6 +42,7 @@ export const BUILDINGS = [
     cost: 34273,
     production: 130,
     islandSpot: [0.73, 0.37],
+    clearingSpot: [0.61, 0.575],
   },
   {
     id: 6,
@@ -46,6 +51,7 @@ export const BUILDINGS = [
     cost: 371293,
     production: 750,
     islandSpot: [0.5, 0.49],
+    clearingSpot: [0.66, 0.36],
   },
   {
     id: 7,
@@ -54,6 +60,7 @@ export const BUILDINGS = [
     cost: 4344128,
     production: 4500,
     islandSpot: [0.27, 0.61],
+    clearingSpot: [0.34, 0.73],
   },
   {
     id: 8,
@@ -62,6 +69,7 @@ export const BUILDINGS = [
     cost: 53336239,
     production: 28000,
     islandSpot: [0.72, 0.61],
+    clearingSpot: [0.87, 0.235],
   },
   {
     id: 9,
@@ -70,6 +78,7 @@ export const BUILDINGS = [
     cost: 693371113,
     production: 190000,
     islandSpot: [0.3, 0.775],
+    clearingSpot: [0.84, 0.48],
   },
   {
     id: 10,
@@ -78,5 +87,6 @@ export const BUILDINGS = [
     cost: 9544049436,
     production: 1300000,
     islandSpot: [0.68, 0.775],
+    clearingSpot: [0.76, 0.69],
   },
 ];

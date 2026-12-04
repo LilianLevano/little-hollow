@@ -47,3 +47,24 @@ export function pointOnImage(image, spot) {
     y: image.y + (spot[1] - 0.5) * image.displayHeight,
   };
 }
+
+// A round button in the style of the scroll arrows: a dark disc, a gold ring, and an icon that drawIcon(graphics) draws on it.
+// It grows a little when hovered, and calls onClick when clicked.
+export function makeRoundButton(scene, x, y, drawIcon, onClick) {
+  const shape = scene.add
+    .graphics()
+    .fillStyle(0x1a0f2e, 0.9)
+    .fillCircle(0, 0, 32)
+    .lineStyle(4, 0xffd66b)
+    .strokeCircle(0, 0, 32);
+  drawIcon(shape);
+
+  const button = scene.add
+    .container(x, y, [shape])
+    .setSize(72, 72)
+    .setInteractive({ useHandCursor: true })
+    .on("pointerdown", onClick)
+    .on("pointerover", () => button.setScale(1.15))
+    .on("pointerout", () => button.setScale(1));
+  return button;
+}
