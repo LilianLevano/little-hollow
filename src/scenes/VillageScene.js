@@ -8,6 +8,7 @@ import {
   BIG_ISLAND_MAX_WIDTH,
   BIG_ISLAND_MAX_HEIGHT,
   BIG_BUILDING_SIZE,
+  BIG_BUILDING_JUMP,
   ISLAND_DARK_TINT,
   CLEARING_WIDTH,
   CLEARING_HEIGHT,
@@ -89,6 +90,12 @@ export default class VillageScene extends Phaser.Scene {
         BIG_BUILDING_SIZE * scale,
       ).setDepth(y);
 
+      // pixelPerfect: only the drawn pixels react, not the transparent corners of the image, so the pointer finds
+      // the building it is really over, even where copies overlap
+      copy
+        .setInteractive({ pixelPerfect: true })
+        .on("pointerover", () => this.jump(copy));
+
       if (building.count === 0) {
         copy.setTint(ISLAND_DARK_TINT);
       }
@@ -105,5 +112,18 @@ export default class VillageScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setDepth(GAME_HEIGHT);
     }
+  }
+
+  // The building hops up and lands back on its spot. A hover during a jump is ignored, so it always lands where it stood.
+  jump(copy) {
+    if (this.tweens.isTweening(copy)) return;
+
+    this.tweens.add({
+      targets: copy,
+      y: copy.y - BIG_BUILDING_JUMP,
+      duration: 140,
+      ease: "Quad.out",
+      yoyo: true,
+    });
   }
 }

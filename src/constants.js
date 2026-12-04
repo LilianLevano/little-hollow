@@ -100,6 +100,9 @@ export const BIG_ISLAND_MAX_HEIGHT = GAME_HEIGHT - 80;
 // Size of a building in its clearing, in pixels of the original image (a clearing is about 300 x 170 px)
 export const BIG_BUILDING_SIZE = 80;
 
+// How high a building of the big island jumps when the pointer goes over it, in pixels on screen
+export const BIG_BUILDING_JUMP = 14;
+
 // A clearing of the big island is about 300 x 170 px in the original image. The copies of a building stand on these slots,
 // in proportion of the clearing ([0, 0] = its center), filled from the center outwards: 3 staggered rows of 4.
 export const CLEARING_WIDTH = 300;
