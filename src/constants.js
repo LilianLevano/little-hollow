@@ -68,7 +68,13 @@ export const ISLAND_MAX_HEIGHT = GAME_HEIGHT - 40;
 export const ISLAND_BUILDING_SIZE = 200;
 
 // Tint of a building the player doesn't own yet: its colors are multiplied by this one (0x404040 keeps about 25% of the light)
-export const ISLAND_DARK_TINT = 0x404040;
+export const ISLAND_DARK_TINT = 0x181818;
+
+// The dark patch over a zone the player hasn't lit yet, in pixels of the original image: a little bigger than the zone, so its soft edge covers the ring
+export const ZONE_SHADOW_WIDTH = 300;
+export const ZONE_SHADOW_HEIGHT = 160;
+export const CLEARING_SHADOW_WIDTH = 340;
+export const CLEARING_SHADOW_HEIGHT = 200;
 
 // The button that opens the big view, on the top right corner of the little island (in proportion of the image, like islandSpot)
 export const ZOOM_BUTTON_SPOT = [0.92, 0.05];

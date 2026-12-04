@@ -86,6 +86,14 @@ export default class StartScene extends Phaser.Scene {
     portal.generateTexture("portal-glow", 128, 128);
     portal.destroy();
 
+    const shadow = this.make.graphics();
+    for (let radius = 64; radius >= 48; radius -= 2) {
+      shadow.fillStyle(0x000000, 0.12);
+      shadow.fillCircle(64, 64, radius);
+    }
+    shadow.generateTexture("zone-shadow", 128, 128);
+    shadow.destroy();
+
     this.cameras.main
       .setZoom(RENDER_SCALE)
       .centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);

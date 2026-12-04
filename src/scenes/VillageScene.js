@@ -12,6 +12,8 @@ import {
   CLEARING_WIDTH,
   CLEARING_HEIGHT,
   CLEARING_SLOTS,
+  CLEARING_SHADOW_WIDTH,
+  CLEARING_SHADOW_HEIGHT,
 } from "../constants.js";
 import {
   makeRoundButton,
@@ -69,6 +71,15 @@ export default class VillageScene extends Phaser.Scene {
     const center = pointOnImage(this.island, building.clearingSpot);
     const scale = this.island.scale;
     const copies = Phaser.Math.Clamp(building.count, 1, CLEARING_SLOTS.length);
+
+    if (building.count === 0) {
+      this.add
+        .image(center.x, center.y, "zone-shadow")
+        .setDisplaySize(
+          CLEARING_SHADOW_WIDTH * scale,
+          CLEARING_SHADOW_HEIGHT * scale,
+        );
+    }
 
     for (let i = 0; i < copies; i++) {
       const x = center.x + CLEARING_SLOTS[i][0] * CLEARING_WIDTH * scale;

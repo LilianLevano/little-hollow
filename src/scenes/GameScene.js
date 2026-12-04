@@ -52,6 +52,8 @@ import {
   ISLAND_BUILDING_SIZE,
   ISLAND_DARK_TINT,
   ZOOM_BUTTON_SPOT,
+  ZONE_SHADOW_WIDTH,
+  ZONE_SHADOW_HEIGHT,
 } from "../constants.js";
 
 export default class GameScene extends Phaser.Scene {
@@ -397,6 +399,14 @@ export default class GameScene extends Phaser.Scene {
   // One building on its zone of the little island
   makeIslandZone(building) {
     const { x, y } = pointOnImage(this.island, building.islandSpot);
+
+    building.islandShadow = this.add
+      .image(x, y, "zone-shadow")
+      .setDisplaySize(
+        ZONE_SHADOW_WIDTH * this.island.scale,
+        ZONE_SHADOW_HEIGHT * this.island.scale,
+      );
+
     building.islandImage = fitInside(
       this.add.image(x, y, building.icon).setOrigin(0.5, 0.75),
       ISLAND_BUILDING_SIZE * this.island.scale,
@@ -425,6 +435,13 @@ export default class GameScene extends Phaser.Scene {
         ease: "Back.out",
       });
       this.particles.explode(10, image.x, image.y);
+      this.tweens.add({
+        targets: building.islandShadow,
+        alpha: 0,
+        duration: 500,
+      });
+    } else {
+      building.islandShadow.setAlpha(0);
     }
   }
 
