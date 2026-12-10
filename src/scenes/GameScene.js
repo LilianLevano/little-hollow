@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { BUILDINGS } from "../data/buildings.js";
 import { UPGRADES } from "../data/upgrades.js";
+import { ACHIEVEMENTS, ACHIEVEMENT_BONUS } from "../data/achievements.js";
 import {
   formatNumber,
   compactNumber,
@@ -60,6 +61,15 @@ import {
   SPOTLIGHT_OFFSET,
   SPOTLIGHT_TILT,
   SPOTLIGHT_SWEEP,
+  ACHIEVEMENT_POPUP_X,
+  ACHIEVEMENT_POPUP_Y,
+  ACHIEVEMENT_LOGO_SIZE,
+  ACHIEVEMENT_BANNER_WIDTH,
+  ACHIEVEMENT_COLUMNS,
+  ACHIEVEMENT_CELL,
+  ACHIEVEMENT_ICON_SIZE,
+  ACHIEVEMENT_GRID_Y,
+  ACHIEVEMENT_LOCKED_TINT,
 } from "../constants.js";
 
 export default class GameScene extends Phaser.Scene {
@@ -122,6 +132,13 @@ export default class GameScene extends Phaser.Scene {
     this.upgrades = UPGRADES.map((u) => ({ ...u, bought: false })).sort(
       (a, b) => a.cost - b.cost,
     );
+
+    this.achievements = ACHIEVEMENTS.map((a) => ({ ...a, unlocked: false }));
+    this.bigViewOpened = false;
+    this.clickTimes = [];
+
+    this.achievementQueue = [];
+    this.showingAchievement = false;
 
     this.loadGame();
 
@@ -197,10 +214,14 @@ export default class GameScene extends Phaser.Scene {
           .strokeCircle(-5, -5, 12)
           .lineStyle(6, 0xffd66b)
           .lineBetween(4, 4, 15, 15),
-      () => this.scene.launch("VillageScene", { buildings: this.buildings }),
+      () => {
+        this.bigViewOpened = true;
+        this.scene.launch("VillageScene", { buildings: this.buildings });
+      },
     );
 
     this.makeStatsPanel();
+    this.makeAchievementsPanel();
 
     // Tooltip, hidden until a card or a tile is hovered
     this.tooltipFrame = this.add
@@ -232,6 +253,19 @@ export default class GameScene extends Phaser.Scene {
       })
       .setDepth(5);
 
+    // Gold stars that burst out in every direction when an achievement is unlocked
+    this.achievementParticles = this.add
+      .particles(0, 0, "sparkle", {
+        speed: { min: 200, max: 550 },
+        angle: { min: 0, max: 360 },
+        scale: { start: 0.7, end: 0 },
+        rotate: { min: 0, max: 360 },
+        tint: 0xffd66b,
+        lifespan: 900,
+        emitting: false,
+      })
+      .setDepth(21);
+
     this.layoutUpgrades();
 
     // When a list scrolls, cards move under a pointer that doesn't: check what is under it every frame, not only when it moves
@@ -254,6 +288,12 @@ export default class GameScene extends Phaser.Scene {
       delay: 500,
       loop: true,
       callback: () => this.sparkleShop(),
+    });
+
+    this.time.addEvent({
+      delay: 1000,
+      loop: true,
+      callback: () => this.checkAchievements(),
     });
   }
 
@@ -301,6 +341,11 @@ export default class GameScene extends Phaser.Scene {
     return power;
   }
 
+  getAchievementBonus() {
+    const unlocked = this.achievements.filter((a) => a.unlocked).length;
+    return 1 + unlocked * ACHIEVEMENT_BONUS;
+  }
+
   getBuildingProduction(building) {
     let production = building.production;
     for (const u of this.upgrades) {
@@ -308,6 +353,8 @@ export default class GameScene extends Phaser.Scene {
         production *= u.multiplier;
       if (u.bought && u.type === "global") production *= u.multiplier;
     }
+
+    production *= this.getAchievementBonus();
     return production;
   }
 
@@ -349,6 +396,11 @@ export default class GameScene extends Phaser.Scene {
         this.earnPoints(gain);
         this.clickProduced += gain;
         this.clickCount++;
+        this.clickTimes.push(this.time.now);
+        this.clickTimes = this.clickTimes.filter(
+          (t) => this.time.now - t < 1000,
+        );
+        this.checkAchievements();
         this.playClickEffects(pointer, gain);
       });
   }
@@ -650,9 +702,12 @@ export default class GameScene extends Phaser.Scene {
       });
   }
 
-  showTooltip(target, getInfo, icon) {
+  showTooltip(target, getInfo, icon, right = SHOP_X - 12) {
     this.tooltipTarget = target;
     this.tooltipInfo = getInfo;
+    this.tooltipFrame.setX(right);
+    this.tooltipIcon.setX(right - TOOLTIP_WIDTH + 104);
+    this.tooltip.setX(right - TOOLTIP_WIDTH + 176);
     this.tooltipIcon.setTexture(icon);
     fitInside(this.tooltipIcon, 96);
     this.tooltipIcon.setVisible(true);
@@ -740,10 +795,260 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // ==================== ACHIEVEMENTS ====================
+  // Checked every second by a timer in create(). Each unlocked one adds ACHIEVEMENT_BONUS to the production.
+
+  checkAchievements() {
+    for (const achievement of this.achievements) {
+      if (!achievement.unlocked && achievement.condition(this)) {
+        this.unlockAchievement(achievement);
+      }
+    }
+    this.showNextAchievement();
+  }
+
+  unlockAchievement(achievement) {
+    achievement.unlocked = true;
+    this.refreshAchievementsPanel();
+    this.achievementQueue.push(achievement);
+    this.showNextAchievement();
+    this.saveGame();
+  }
+
+  makeAchievementBanner(achievement) {
+    const top = ACHIEVEMENT_LOGO_SIZE / 2 + 12;
+    const left = -ACHIEVEMENT_BANNER_WIDTH / 2;
+    const bonus = Math.round(ACHIEVEMENT_BONUS * 100);
+
+    const name = this.add
+      .text(0, top + 18, achievement.name, textStyle(34, "#ffd66b"))
+      .setOrigin(0.5, 0);
+    const details = this.add
+      .text(0, top + 66, `${achievement.description}\n+${bonus}% production`, {
+        ...textStyle(24),
+        align: "center",
+        wordWrap: { width: ACHIEVEMENT_BANNER_WIDTH - 40 },
+      })
+      .setOrigin(0.5, 0);
+
+    const height = details.y + details.height + 18 - top;
+    const background = this.add
+      .graphics()
+      .fillStyle(0x1a0f2e, 0.95)
+      .fillRoundedRect(left, top, ACHIEVEMENT_BANNER_WIDTH, height, 16)
+      .lineStyle(3, 0xffd66b)
+      .strokeRoundedRect(left, top, ACHIEVEMENT_BANNER_WIDTH, height, 16);
+
+    return this.add.container(0, 0, [background, name, details]);
+  }
+
+  toggleAchievements() {
+    if (this.statsOpen) this.toggleStats();
+    this.achievementsOpen = !this.achievementsOpen;
+
+    this.achievementsPanel.setEnabled(false);
+    this.shopPanel.setEnabled(!this.achievementsOpen);
+    this.tweens.killTweensOf(this.achievementsFrame);
+    this.tweens.add({
+      targets: [this.achievementsFrame, this.achievementsPanel.content],
+      x: this.achievementsOpen ? 0 : STATS_SLIDE,
+      duration: 400,
+      ease: "Cubic.out",
+      onComplete: () =>
+        this.achievementsPanel.setEnabled(this.achievementsOpen),
+    });
+  }
+
+  // Shows the next achievement of the queue, unless a popup is already on screen or the big view covers the game
+  showNextAchievement() {
+    if (this.showingAchievement) return;
+    if (this.achievementQueue.length === 0) return;
+    if (this.scene.isActive("VillageScene")) return;
+
+    this.showingAchievement = true;
+    this.showAchievementPopup(this.achievementQueue.shift());
+    // No unlock sound of its own yet: the upgrade one, a little higher, in the meantime
+    this.sound.play("buy-upgrade-sound", { volume: 0.3, detune: 400 });
+  }
+
+  // The logo pops at the top of the screen in a burst of stars, the banner slides in under it, and everything fades out after 3 seconds
+  showAchievementPopup(achievement) {
+    const logo = fitInside(
+      this.add.image(0, 0, achievement.icon),
+      ACHIEVEMENT_LOGO_SIZE,
+    );
+    const logoScale = logo.scale;
+    logo.setScale(0);
+
+    const banner = this.makeAchievementBanner(achievement).setAlpha(0);
+
+    const popup = this.add
+      .container(ACHIEVEMENT_POPUP_X, ACHIEVEMENT_POPUP_Y, [banner, logo])
+      .setDepth(20);
+
+    this.achievementParticles.explode(
+      30,
+      ACHIEVEMENT_POPUP_X,
+      ACHIEVEMENT_POPUP_Y,
+    );
+
+    this.tweens.add({
+      targets: logo,
+      scale: logoScale,
+      duration: 600,
+      ease: "Back.out",
+    });
+    this.tweens.add({
+      targets: banner,
+      alpha: 1,
+      y: { from: -20, to: 0 },
+      duration: 300,
+      delay: 300,
+      ease: "Cubic.out",
+    });
+    this.tweens.add({
+      targets: popup,
+      alpha: 0,
+      duration: 500,
+      delay: 3000,
+      onComplete: () => {
+        popup.destroy();
+        this.showingAchievement = false;
+        this.showNextAchievement();
+      },
+    });
+  }
+
+  // The Achievements panel: same place and same slide as the Stats one. Its button stands left of the Stats button.
+  makeAchievementsPanel() {
+    this.achievementsFrame = this.makeSidePanelFrame("Achievements");
+
+    this.achievementsPanel = new ScrollPanel(
+      this,
+      STATS_X,
+      STATS_LIST_Y,
+      STATS_WIDTH,
+      STATS_LIST_HEIGHT,
+      100,
+    );
+
+    this.achievementsHeader = this.add
+      .text(STATS_X + STATS_WIDTH / 2, STATS_LIST_Y + 10, "", textStyle(28))
+      .setOrigin(0.5, 0);
+    this.achievementsPanel.content.add(this.achievementsHeader);
+
+    this.achievements.forEach((achievement, index) => {
+      this.makeAchievementTile(achievement, index);
+    });
+
+    const rows = Math.ceil(this.achievements.length / ACHIEVEMENT_COLUMNS);
+    this.achievementsPanel.setContentHeight(
+      ACHIEVEMENT_GRID_Y - STATS_LIST_Y + rows * ACHIEVEMENT_CELL,
+    );
+    this.refreshAchievementsPanel();
+
+    this.achievementsOpen = false;
+    this.achievementsFrame.setX(STATS_SLIDE);
+    this.achievementsPanel.content.setX(STATS_SLIDE);
+    this.achievementsPanel.setEnabled(false);
+
+    this.achievementsButton = this.add
+      .text(
+        this.statsButton.x - this.statsButton.width - 40,
+        STATS_Y / 2,
+        "Achievements",
+        textStyle(30),
+      )
+      .setOrigin(1, 0.5)
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.toggleAchievements());
+  }
+
+  // The logo to show: the "???" one for a secret not unlocked yet
+  getAchievementIcon(achievement) {
+    if (achievement.secret && !achievement.unlocked) return "ach-locked";
+    return achievement.icon;
+  }
+
+  getAchievementInfo(achievement) {
+    if (achievement.secret && !achievement.unlocked) {
+      return ["???", "A secret achievement.", "Keep playing to find it!"].join(
+        "\n",
+      );
+    }
+    const bonus = Math.round(ACHIEVEMENT_BONUS * 100);
+    return [
+      achievement.name,
+      achievement.description,
+      achievement.unlocked
+        ? `Unlocked: +${bonus}% production`
+        : "Not unlocked yet",
+    ].join("\n");
+  }
+
+  // One logo of the grid, in its cell. Hovering it shows the tooltip on the left of the panel.
+  makeAchievementTile(achievement, index) {
+    const column = index % ACHIEVEMENT_COLUMNS;
+    const row = Math.floor(index / ACHIEVEMENT_COLUMNS);
+    const x = STATS_X + (column + 0.5) * ACHIEVEMENT_CELL;
+    const y = ACHIEVEMENT_GRID_Y + (row + 0.5) * ACHIEVEMENT_CELL;
+
+    achievement.tileIcon = this.add.image(0, 0, achievement.icon);
+    const hitArea = this.add.zone(
+      0,
+      0,
+      ACHIEVEMENT_ICON_SIZE,
+      ACHIEVEMENT_ICON_SIZE,
+    );
+    const tile = this.add.container(x, y, [achievement.tileIcon, hitArea]);
+    this.achievementsPanel.content.add(tile);
+
+    hitArea
+      .setInteractive()
+      .on("pointerover", () => {
+        tile.setScale(HOVER_SCALE);
+        this.showTooltip(
+          hitArea,
+          () => this.getAchievementInfo(achievement),
+          this.getAchievementIcon(achievement),
+          STATS_X - 12,
+        );
+      })
+      .on("pointerout", () => {
+        tile.setScale(1);
+        this.hideTooltip();
+      });
+  }
+
+  // Shows each logo as it is now (in color, darkened, or "???"), and the count and the bonus at the top
+  refreshAchievementsPanel() {
+    for (const achievement of this.achievements) {
+      const icon = achievement.tileIcon;
+      icon.setTexture(this.getAchievementIcon(achievement));
+      fitInside(icon, ACHIEVEMENT_ICON_SIZE);
+
+      // A locked logo is darkened, except the "???" of a secret, which already looks locked
+      if (achievement.unlocked || achievement.secret) {
+        icon.clearTint();
+      } else {
+        icon.setTint(ACHIEVEMENT_LOCKED_TINT);
+      }
+    }
+
+    const unlocked = this.achievements.filter((a) => a.unlocked).length;
+    const bonus = Math.round(unlocked * ACHIEVEMENT_BONUS * 100);
+    this.achievementsHeader.setText(
+      `${unlocked} / ${this.achievements.length}  ·  +${bonus}% production`,
+    );
+  }
+
   // ==================== STATS ====================
   // The panel opened by the Stats button. It slides in from the right, over the shop.
 
-  makeStatsPanel() {
+  // The frame of a panel that slides in over the shop (Stats or Achievements): its background, its title,
+  // and a zone that stops clicks from reaching the shop under it
+
+  makeSidePanelFrame(title) {
     const background = this.add
       .graphics()
       .fillStyle(0x1a0f2e, 0.95)
@@ -751,11 +1056,11 @@ export default class GameScene extends Phaser.Scene {
       .lineStyle(3, 0xffd66b)
       .strokeRoundedRect(STATS_X, STATS_Y, STATS_WIDTH, STATS_HEIGHT, 16);
 
-    const title = this.add
+    const titleText = this.add
       .text(
         STATS_X + STATS_WIDTH / 2,
         STATS_Y + 45,
-        "Stats",
+        title,
         textStyle(40, "#ffd66b"),
       )
       .setOrigin(0.5);
@@ -765,7 +1070,11 @@ export default class GameScene extends Phaser.Scene {
       .setOrigin(0)
       .setInteractive();
 
-    this.statsFrame = this.add.container(0, 0, [background, title, blocker]);
+    return this.add.container(0, 0, [background, titleText, blocker]);
+  }
+
+  makeStatsPanel() {
+    this.statsFrame = this.makeSidePanelFrame("Stats");
 
     this.statsPanel = new ScrollPanel(
       this,
@@ -816,6 +1125,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   toggleStats() {
+    if (this.achievementsOpen) this.toggleAchievements();
     this.statsOpen = !this.statsOpen;
 
     this.statsPanel.setEnabled(false);
@@ -861,7 +1171,7 @@ export default class GameScene extends Phaser.Scene {
 
   saveGame() {
     writeSave({
-      version: 3,
+      version: 4,
       score: this.score,
       totalProduced: this.totalProduced,
       clickProduced: this.clickProduced,
@@ -873,6 +1183,9 @@ export default class GameScene extends Phaser.Scene {
         produced: building.produced,
       })),
       upgrades: this.upgrades.filter((u) => u.bought).map((u) => u.id),
+      achievements: this.achievements
+        .filter((a) => a.unlocked)
+        .map((a) => a.id),
     });
   }
 
@@ -905,6 +1218,15 @@ export default class GameScene extends Phaser.Scene {
       );
       if (upgradeToRestore) {
         upgradeToRestore.bought = true;
+      }
+    }
+
+    for (const savedAchievementId of save.achievements ?? []) {
+      const achievementToRestore = this.achievements.find(
+        (a) => a.id === savedAchievementId,
+      );
+      if (achievementToRestore) {
+        achievementToRestore.unlocked = true;
       }
     }
   }

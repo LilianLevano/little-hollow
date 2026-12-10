@@ -4,6 +4,7 @@ import { ASSETS, GAME_WIDTH, GAME_HEIGHT, RENDER_SCALE } from "../constants.js";
 import { BUILDINGS } from "../data/buildings.js";
 import { UPGRADES } from "../data/upgrades.js";
 import { textStyle } from "../utils.js";
+import { ACHIEVEMENTS } from "../data/achievements.js";
 
 export default class StartScene extends Phaser.Scene {
   constructor() {
@@ -30,6 +31,14 @@ export default class StartScene extends Phaser.Scene {
     for (const upgrade of UPGRADES) {
       this.load.image(upgrade.icon, `${ASSETS}/upgrades/${upgrade.icon}.png`);
     }
+
+    for (const achievement of ACHIEVEMENTS) {
+      this.load.image(
+        achievement.icon,
+        `${ASSETS}/achievements/${achievement.icon}.png`,
+      );
+    }
+    this.load.image("ach-locked", `${ASSETS}/achievements/ach-locked.png`);
 
     this.load.audio(
       "click-sound",

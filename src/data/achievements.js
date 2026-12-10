@@ -4,7 +4,7 @@
 // One minute in milliseconds, the unit of Date.now() and startedAt
 const MINUTE = 60 * 1000;
 
-export const ACHIEVEMENTS_BONUS = 0.02;
+export const ACHIEVEMENT_BONUS = 0.02;
 
 // How many buildings the player owns, all types together
 function countBuildings(game) {

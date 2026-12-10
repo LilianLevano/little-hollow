@@ -128,3 +128,18 @@ export const SCROLL_FADE = 64;
 // Center of the portail in the background image, where its glow pulses
 export const PORTAL_X = 558;
 export const PORTAL_Y = 257;
+
+// The popup of a newly unlocked achievement, at the top of the screen: the center of its logo, the logo size, and the width of the banner under it
+export const ACHIEVEMENT_POPUP_X = GAME_WIDTH / 2;
+export const ACHIEVEMENT_POPUP_Y = 150;
+export const ACHIEVEMENT_LOGO_SIZE = 200;
+export const ACHIEVEMENT_BANNER_WIDTH = 600;
+
+// The grid of the Achievements panel: 4 logos per row, each one centered in a square cell, under the "X / 20" line
+export const ACHIEVEMENT_COLUMNS = 4;
+export const ACHIEVEMENT_CELL = STATS_WIDTH / ACHIEVEMENT_COLUMNS;
+export const ACHIEVEMENT_ICON_SIZE = 110;
+export const ACHIEVEMENT_GRID_Y = STATS_LIST_Y + 70;
+
+// Tint of a logo not unlocked yet: dark enough to look locked, light enough to guess the drawing
+export const ACHIEVEMENT_LOCKED_TINT = 0x484848;
