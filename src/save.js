@@ -15,11 +15,16 @@ function fingerprint(text) {
   return (hash >>> 0).toString(16);
 }
 
-// Stores the save as text (data) next to its fingerprint (check)
+// Stores the save as text (data) next to its fingerprint (check).
+// If the browser refuses (site data blocked, storage full), the game goes on without saving instead of freezing.
 export function writeSave(save) {
   const data = JSON.stringify(save);
   const check = fingerprint(SALT + data);
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ data, check }));
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ data, check }));
+  } catch (err) {
+    console.warn(`Save failed (${err})`);
+  }
 }
 
 // Returns { save, tampered }: save is null when there is none or it is broken,
@@ -43,5 +48,9 @@ export function readSave() {
 }
 
 export function deleteSave() {
-  localStorage.removeItem(SAVE_KEY);
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch (err) {
+    console.warn(`Save not deleted (${err})`);
+  }
 }
