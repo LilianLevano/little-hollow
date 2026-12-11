@@ -58,6 +58,9 @@ export const TOOLTIP_LEFT = SHOP_X - 12 - TOOLTIP_WIDTH;
 export const VILLAGE_X = 515;
 export const VILLAGE_WIDTH = SHOP_X - 16 - VILLAGE_X;
 
+// The tooltip of the score opens on the right of its frame, at the start of the middle column
+export const SCORE_TOOLTIP_RIGHT = VILLAGE_X + TOOLTIP_WIDTH;
+
 // Middle: the little island. It is as big as it can be in the middle column, with a margin above and below, and centered in it.
 export const ISLAND_X = VILLAGE_X + VILLAGE_WIDTH / 2;
 export const ISLAND_Y = GAME_HEIGHT / 2;

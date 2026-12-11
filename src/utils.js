@@ -11,6 +11,11 @@ export function formatNumber(value) {
   return value < 1000000 ? `${Math.floor(value)}` : compactNumber.format(value);
 }
 
+// The whole number, with a comma every 3 digits (1135793 → "1,135,793"): for the tooltips, where the rounded one isn't enough
+export function exactNumber(value) {
+  return Math.floor(value).toLocaleString("en");
+}
+
 export function capitalize(name) {
   return name[0].toUpperCase() + name.slice(1);
 }

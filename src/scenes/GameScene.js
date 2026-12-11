@@ -5,6 +5,7 @@ import { ACHIEVEMENTS, ACHIEVEMENT_BONUS } from "../data/achievements.js";
 import {
   formatNumber,
   compactNumber,
+  exactNumber,
   capitalize,
   textStyle,
   fitInside,
@@ -36,6 +37,7 @@ import {
   TOOLTIP_WIDTH,
   TOOLTIP_MIN_Y,
   TOOLTIP_LEFT,
+  SCORE_TOOLTIP_RIGHT,
   SCORE_FRAME_SCALE,
   PORTAL_X,
   PORTAL_Y,
@@ -147,7 +149,7 @@ export default class GameScene extends Phaser.Scene {
     this.loadGame();
 
     // Left column: score, click button and reset button
-    this.add
+    this.scoreFrame = this.add
       .image(PLAY_AREA_X, SCORE_FRAME_Y, "score-contour")
       .setScale(SCORE_FRAME_SCALE);
     this.scoreRubis = fitInside(
@@ -244,6 +246,20 @@ export default class GameScene extends Phaser.Scene {
       })
       .setDepth(10)
       .setVisible(false);
+
+    // Hovering the score shows it exactly, in the tooltip on the right of its frame (above a million, the frame shows it rounded)
+    this.scoreFrame
+      .setInteractive()
+      .on("pointerover", () => {
+        this.showTooltip(
+          this.scoreFrame,
+          () => this.getScoreInfo(),
+          "rubis",
+          SCORE_TOOLTIP_RIGHT,
+          0,
+        );
+      })
+      .on("pointerout", () => this.hideTooltip());
 
     // Small rubies that burst out on clicks and purchases. Nothing is emitted until explode() is called.
     this.particles = this.add
@@ -738,9 +754,17 @@ export default class GameScene extends Phaser.Scene {
       });
   }
 
-  showTooltip(target, getInfo, icon, right = SHOP_X - 12) {
+  // right: where the tooltip ends on the right. minY: the highest it can go (the score one can go higher than the shop ones).
+  showTooltip(
+    target,
+    getInfo,
+    icon,
+    right = SHOP_X - 12,
+    minY = TOOLTIP_MIN_Y,
+  ) {
     this.tooltipTarget = target;
     this.tooltipInfo = getInfo;
+    this.tooltipMinY = minY;
     this.tooltipFrame.setX(right);
     this.tooltipIcon.setX(right - TOOLTIP_WIDTH + 104);
     this.tooltip.setX(right - TOOLTIP_WIDTH + 176);
@@ -765,7 +789,7 @@ export default class GameScene extends Phaser.Scene {
     const frameHeight = this.tooltip.height + 96;
     const top = this.tooltipTarget.getBounds().y;
     const y = Math.min(
-      Math.max(top, TOOLTIP_MIN_Y),
+      Math.max(top, this.tooltipMinY),
       GAME_HEIGHT - frameHeight - 20,
     );
 
@@ -779,7 +803,7 @@ export default class GameScene extends Phaser.Scene {
     return [
       capitalize(building.name),
       `Owned: ${building.count}`,
-      `Cost: ${formatNumber(this.getCost(building))} points`,
+      ...this.getCostLines(this.getCost(building)),
       `Each: ${compactNumber.format(each)} points/s`,
       `Total: ${compactNumber.format(each * building.count)} points/s`,
       `Produced: ${formatNumber(building.produced)} points`,
@@ -789,9 +813,22 @@ export default class GameScene extends Phaser.Scene {
   getUpgradeInfo(upgrade) {
     return [
       capitalize(upgrade.name),
-      `Cost: ${formatNumber(upgrade.cost)} points`,
+      ...this.getCostLines(upgrade.cost),
       upgrade.description,
     ].join("\n");
+  }
+
+  // The cost lines of a tooltip. Above a million the cost is rounded ("1.14M"), so a second line gives it exactly.
+  getCostLines(cost) {
+    const lines = [`Cost: ${formatNumber(cost)} points`];
+    if (cost >= 1000000) {
+      lines.push(`Exact: ${exactNumber(cost)}`);
+    }
+    return lines;
+  }
+
+  getScoreInfo() {
+    return ["Score", `${exactNumber(this.score)} points`].join("\n");
   }
 
   // ==================== PASSIVE ANIMATIONS ====================
