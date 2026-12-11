@@ -321,11 +321,14 @@ export default class GameScene extends Phaser.Scene {
     });
   }
 
-  update(time, delta) {
+  update() {
     if (this.otherTabPlaying) return;
 
-    this.playTime += delta;
-    const elapsedTime = delta / 1000;
+    // rawDelta: the real time since the last frame, in ms. Phaser's delta is smoothed, and capped at 16.7 ms when the window has no focus,
+    // so under 60 FPS it would make production and play time run slower than real time.
+    const frameTime = this.game.loop.rawDelta;
+    this.playTime += frameTime;
+    const elapsedTime = frameTime / 1000;
 
     for (const building of this.buildings) {
       const gain =
