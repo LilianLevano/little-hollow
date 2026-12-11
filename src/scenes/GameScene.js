@@ -283,6 +283,13 @@ export default class GameScene extends Phaser.Scene {
       },
     });
 
+    // Also save when the tab is hidden: the browser does it before a close or a reload, so nothing since the last autosave is lost.
+    // The listener is on the game, not the scene, so it is removed when the scene stops (Reset Game restarts it).
+    this.game.events.on("hidden", this.saveGame, this);
+    this.events.once("shutdown", () => {
+      this.game.events.off("hidden", this.saveGame, this);
+    });
+
     this.time.addEvent({
       delay: 1700,
       loop: true,
@@ -624,6 +631,7 @@ export default class GameScene extends Phaser.Scene {
         detune: Phaser.Math.Between(-150, 150),
       });
       this.layoutUpgrades();
+      this.saveGame();
     }
   }
 
@@ -662,6 +670,7 @@ export default class GameScene extends Phaser.Scene {
     });
     this.hideTooltip();
     this.layoutUpgrades();
+    this.saveGame();
   }
 
   layoutUpgrades() {
@@ -1213,7 +1222,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ==================== SAVE ====================
-  // The game saves itself every 5 seconds (see the timer in create()), and loads the save when the scene starts.
+  // The game saves itself every 5 seconds, after each purchase and when the tab is hidden (see create()), and loads the save when the scene starts.
 
   saveGame() {
     writeSave({
