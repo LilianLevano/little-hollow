@@ -825,6 +825,7 @@ export default class GameScene extends Phaser.Scene {
     return lines;
   }
 
+  // The text of the score tooltip: the score with every digit
   getScoreInfo() {
     return ["Score", `${exactNumber(this.score)} points`].join("\n");
   }
@@ -1276,6 +1277,7 @@ export default class GameScene extends Phaser.Scene {
   // ==================== OTHER TAB ====================
   // When the game is started in another tab, this one stops: no more production and no more saves, until the player clicks to play here again.
 
+  // Stops this tab and covers it with a dark screen. Called when another tab sends "playing".
   showOtherTabScreen() {
     if (this.otherTabPlaying) return;
     this.otherTabPlaying = true;

@@ -46,6 +46,9 @@ Une entrée en **néerlandais**, en lisant le code depuis mon dernier commit :
 - `src/save.js` : sauvegarde dans `localStorage`.
 - `src/utils.js` : formatage des nombres, styles de texte.
 - `src/hwWarning.js` : avertissement si le navigateur n'a pas d'accélération graphique.
+- `src/rules.js` : les règles du jeu (prix, clic, production), sans Phaser, utilisées par GameScene.
+- `tests/` : les tests Vitest (utils, save, data, achievements, rules).
+- `TESTS.md` : comment lancer les tests, et la liste des tests manuels.
 - `scripts/simulate.js` + `SIMULATIE.md` : simulation de la courbe des coûts.
 - `public/assets/optimized/` : images du jeu.
 
@@ -54,3 +57,4 @@ Une entrée en **néerlandais**, en lisant le code depuis mon dernier commit :
 - `npm run dev` : lancer en local
 - `npm run build` : build de production
 - `npm run preview` : tester le build
+- `npm test` : lancer les tests automatiques (Vitest)

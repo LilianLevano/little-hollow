@@ -16,10 +16,12 @@ function newBuildings() {
   return BUILDINGS.map((b) => ({ ...b, count: 0 }));
 }
 
+// The upgrades, none bought
 function newUpgrades() {
   return UPGRADES.map((u) => ({ ...u, bought: false }));
 }
 
+// The achievements, none unlocked
 function newAchievements() {
   return ACHIEVEMENTS.map((a) => ({ ...a, unlocked: false }));
 }
@@ -38,6 +40,7 @@ function unlock(achievements, number) {
   return achievements;
 }
 
+// The item of a list (building or upgrade) with this name
 function findByName(list, name) {
   return list.find((item) => item.name === name);
 }
