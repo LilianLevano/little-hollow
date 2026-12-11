@@ -14,6 +14,7 @@ import {
   makeRoundButton,
 } from "../utils.js";
 import { writeSave, readSave, deleteSave } from "../save.js";
+import * as rules from "../rules.js";
 import ScrollPanel from "../ui/ScrollPanel.js";
 import {
   GAME_WIDTH,
@@ -378,6 +379,7 @@ export default class GameScene extends Phaser.Scene {
 
   // ==================== RULES ====================
   // The score, prices, click power and production. Nothing here touches the screen.
+  // The calculations are in rules.js (tested without Phaser): these methods give them the state of this game.
 
   addScore(amount) {
     this.score += amount;
@@ -389,40 +391,27 @@ export default class GameScene extends Phaser.Scene {
   }
 
   getCost(building) {
-    return Math.floor(building.cost * 1.15 ** building.count);
+    return rules.getCost(building);
   }
 
   getClickPower() {
-    let power = 1;
-    for (const u of this.upgrades) {
-      if (u.bought && u.type === "click") power *= u.multiplier;
-    }
-    return power;
-  }
-
-  getAchievementBonus() {
-    const unlocked = this.achievements.filter((a) => a.unlocked).length;
-    return 1 + unlocked * ACHIEVEMENT_BONUS;
+    return rules.getClickPower(this.upgrades);
   }
 
   getBuildingProduction(building) {
-    let production = building.production;
-    for (const u of this.upgrades) {
-      if (u.bought && u.type === "building" && u.target === building.id)
-        production *= u.multiplier;
-      if (u.bought && u.type === "global") production *= u.multiplier;
-    }
-
-    production *= this.getAchievementBonus();
-    return production;
+    return rules.getBuildingProduction(
+      building,
+      this.upgrades,
+      this.achievements,
+    );
   }
 
   getTotalProduction() {
-    let totalProduction = 0;
-    for (const building of this.buildings) {
-      totalProduction += building.count * this.getBuildingProduction(building);
-    }
-    return totalProduction;
+    return rules.getTotalProduction(
+      this.buildings,
+      this.upgrades,
+      this.achievements,
+    );
   }
 
   findBuildingById(buildingId) {
@@ -430,11 +419,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   isUpgradeAvailable(upgrade) {
-    if (upgrade.bought) return false;
-    if (upgrade.type !== "building") return true;
-    return (
-      this.findBuildingById(upgrade.target).count >= (upgrade.unlockAt ?? 1)
-    );
+    return rules.isUpgradeAvailable(upgrade, this.buildings);
   }
 
   // ==================== SCORE AND CLICK BUTTON ====================
