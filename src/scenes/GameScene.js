@@ -142,6 +142,8 @@ export default class GameScene extends Phaser.Scene {
     this.achievementQueue = [];
     this.showingAchievement = false;
 
+    this.otherTabPlaying = false;
+
     this.loadGame();
 
     // Left column: score, click button and reset button
@@ -284,10 +286,20 @@ export default class GameScene extends Phaser.Scene {
     });
 
     // Also save when the tab is hidden: the browser does it before a close or a reload, so nothing since the last autosave is lost.
-    // The listener is on the game, not the scene, so it is removed when the scene stops (Reset Game restarts it).
+    // And when the window loses focus: the player may go to another tab or window of the game, which will load this save.
     this.game.events.on("hidden", this.saveGame, this);
+    this.game.events.on("blur", this.saveGame, this);
+
+    // Only one tab plays at a time, or each one would overwrite the other's save. When the game starts here, it tells the other tabs, and they stop.
+    this.tabChannel = new BroadcastChannel("little-hollow");
+    this.tabChannel.onmessage = () => this.showOtherTabScreen();
+    this.tabChannel.postMessage("playing");
+
+    // These listeners are on the game and the browser, not the scene, so they are removed when the scene stops (Reset Game restarts it).
     this.events.once("shutdown", () => {
       this.game.events.off("hidden", this.saveGame, this);
+      this.game.events.off("blur", this.saveGame, this);
+      this.tabChannel.close();
     });
 
     this.time.addEvent({
@@ -310,6 +322,8 @@ export default class GameScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    if (this.otherTabPlaying) return;
+
     this.playTime += delta;
     const elapsedTime = delta / 1000;
 
@@ -1221,10 +1235,43 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // ==================== OTHER TAB ====================
+  // When the game is started in another tab, this one stops: no more production and no more saves, until the player clicks to play here again.
+
+  showOtherTabScreen() {
+    if (this.otherTabPlaying) return;
+    this.otherTabPlaying = true;
+    this.scene.stop("VillageScene");
+    this.hideTooltip();
+
+    // The dark screen catches every click, so nothing under it can be bought. A click reloads the save and takes the game back to this tab.
+    this.add
+      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.8)
+      .setOrigin(0)
+      .setDepth(30)
+      .setInteractive()
+      .on("pointerdown", () => this.scene.restart());
+    this.add
+      .text(
+        GAME_WIDTH / 2,
+        480,
+        "Little Hollow is open in another tab",
+        textStyle(56, "#ffd66b"),
+      )
+      .setOrigin(0.5)
+      .setDepth(30);
+    this.add
+      .text(GAME_WIDTH / 2, 580, "Click to play here", textStyle(36))
+      .setOrigin(0.5)
+      .setDepth(30);
+  }
+
   // ==================== SAVE ====================
-  // The game saves itself every 5 seconds, after each purchase and when the tab is hidden (see create()), and loads the save when the scene starts.
+  // The game saves itself every 5 seconds, after each purchase, when the tab is hidden and when the window loses focus (see create()), and loads the save when the scene starts.
 
   saveGame() {
+    if (this.otherTabPlaying) return;
+
     writeSave({
       version: 5,
       score: this.score,
