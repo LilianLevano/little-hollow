@@ -127,6 +127,8 @@ export default class GameScene extends Phaser.Scene {
     this.clickProduced = 0;
     this.clickCount = 0;
     this.startedAt = Date.now();
+    this.cheated = false;
+    this.playTime = 0;
 
     this.buildings = BUILDINGS.map((b) => ({ ...b, count: 0, produced: 0 }));
     this.upgrades = UPGRADES.map((u) => ({ ...u, bought: false })).sort(
@@ -275,7 +277,10 @@ export default class GameScene extends Phaser.Scene {
     this.time.addEvent({
       delay: 5000,
       loop: true,
-      callback: () => this.saveGame(),
+      callback: () => {
+        this.checkConsistency();
+        this.saveGame();
+      },
     });
 
     this.time.addEvent({
@@ -298,6 +303,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    this.playTime += delta;
     const elapsedTime = delta / 1000;
 
     for (const building of this.buildings) {
@@ -392,6 +398,10 @@ export default class GameScene extends Phaser.Scene {
         useHandCursor: true,
       })
       .on("pointerdown", (pointer) => {
+        if (!pointer.event.isTrusted) {
+          this.flagCheat("synthetic click");
+          return;
+        }
         const gain = this.getClickPower();
         this.earnPoints(gain);
         this.clickProduced += gain;
@@ -1098,6 +1108,7 @@ export default class GameScene extends Phaser.Scene {
         "Points from clicks",
         "Points from buildings",
         "Total produced",
+        "Cheated",
       ].join("\n"),
       { ...textStyle(26), lineSpacing: 14 },
     );
@@ -1154,7 +1165,7 @@ export default class GameScene extends Phaser.Scene {
     this.statsValues.setText(
       [
         formatNumber(this.score),
-        formatDuration(Date.now() - this.startedAt),
+        formatDuration(this.playTime),
         `${buildingsOwned}`,
         compactNumber.format(this.getTotalProduction()),
         formatNumber(this.getClickPower()),
@@ -1162,8 +1173,43 @@ export default class GameScene extends Phaser.Scene {
         formatNumber(this.clickProduced),
         formatNumber(buildingsProduced),
         formatNumber(this.totalProduced),
+        this.cheated ? "yes" : "no",
       ].join("\n"),
     );
+  }
+
+  // ==================== ANTI-CHEAT ====================
+  // There is no server: the game can't stop a cheater, it only marks them with this.cheated.
+
+  // Marks the player as a cheater for good and logs the reason. The game goes on as usual: nothing is taken away.
+  flagCheat(reason) {
+    this.cheated = true;
+    console.warn(`Cheat detected: ${reason}`);
+  }
+
+  // Looks for values that normal play can never reach. Called when the save is loaded and at every autosave.
+  checkConsistency() {
+    // 1.000001: a tiny margin for the rounding of decimal numbers
+    if (this.score > this.totalProduced * 1.000001) {
+      this.flagCheat("score higher than total produced");
+    }
+
+    const amounts = [
+      this.score,
+      this.totalProduced,
+      this.clickProduced,
+      this.startedAt,
+      this.playTime,
+      ...this.buildings.map((b) => b.produced),
+    ];
+    if (amounts.some((n) => !Number.isFinite(n) || n < 0)) {
+      this.flagCheat("invalid number");
+    }
+
+    const counts = [this.clickCount, ...this.buildings.map((b) => b.count)];
+    if (counts.some((n) => !Number.isInteger(n) || n < 0)) {
+      this.flagCheat("invalid count");
+    }
   }
 
   // ==================== SAVE ====================
@@ -1171,12 +1217,14 @@ export default class GameScene extends Phaser.Scene {
 
   saveGame() {
     writeSave({
-      version: 4,
+      version: 5,
       score: this.score,
       totalProduced: this.totalProduced,
       clickProduced: this.clickProduced,
       clickCount: this.clickCount,
       startedAt: this.startedAt,
+      playTime: this.playTime,
+      cheated: this.cheated,
       buildings: this.buildings.map((building) => ({
         id: building.id,
         count: building.count,
@@ -1190,7 +1238,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   loadGame() {
-    const save = readSave();
+    const { save, tampered } = readSave();
     if (save == null) {
       return;
     }
@@ -1200,6 +1248,14 @@ export default class GameScene extends Phaser.Scene {
     this.clickProduced = save.clickProduced ?? this.clickProduced;
     this.clickCount = save.clickCount ?? this.clickCount;
     this.startedAt = save.startedAt ?? this.startedAt;
+    this.playTime = save.playTime ?? this.playTime;
+    this.cheated = save.cheated ?? this.cheated;
+    if (tampered) {
+      this.flagCheat("save edited");
+    }
+    if (this.startedAt > Date.now()) {
+      this.flagCheat("clock moved back");
+    }
 
     for (const savedBuilding of save.buildings) {
       const buildingToRestore = this.findBuildingById(savedBuilding.id);
@@ -1229,5 +1285,6 @@ export default class GameScene extends Phaser.Scene {
         achievementToRestore.unlocked = true;
       }
     }
+    this.checkConsistency();
   }
 }

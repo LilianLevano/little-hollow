@@ -1,7 +1,7 @@
 // The achievements, in the order of the grid. Each one unlocks when its condition returns true.
 // A condition gets the GameScene (game) and reads what it needs from it.
 
-// One minute in milliseconds, the unit of Date.now() and startedAt
+// One minute in milliseconds, the unit of playTime
 const MINUTE = 60 * 1000;
 
 export const ACHIEVEMENT_BONUS = 0.02;
@@ -131,20 +131,20 @@ export const ACHIEVEMENTS = [
     condition: (game) => game.upgrades.every((u) => u.bought),
   },
 
-  // Time since the game started (like "Playing for" in the stats)
+  // Time played (like "Playing for" in the stats)
   {
     id: 16,
     name: "Settling In",
     description: "Play for 10 minutes.",
     icon: "ach-time-1",
-    condition: (game) => Date.now() - game.startedAt >= 10 * MINUTE,
+    condition: (game) => game.playTime >= 10 * MINUTE,
   },
   {
     id: 17,
     name: "Here to Stay",
     description: "Play for 1 hour.",
     icon: "ach-time-2",
-    condition: (game) => Date.now() - game.startedAt >= 60 * MINUTE,
+    condition: (game) => game.playTime >= 60 * MINUTE,
   },
 
   // Secrets: their name and description stay hidden ("???") until they are unlocked
