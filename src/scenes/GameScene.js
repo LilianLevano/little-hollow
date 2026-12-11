@@ -306,6 +306,9 @@ export default class GameScene extends Phaser.Scene {
     this.game.events.on("hidden", this.saveGame, this);
     this.game.events.on("blur", this.saveGame, this);
 
+    // A hidden tab doesn't run: the browser stops drawing it, and Phaser pauses. When it is shown again, Phaser sends "resume" with the time it was away.
+    this.game.events.on("resume", this.catchUp, this);
+
     // Only one tab plays at a time, or each one would overwrite the other's save. When the game starts here, it tells the other tabs, and they stop.
     this.tabChannel = new BroadcastChannel("little-hollow");
     this.tabChannel.onmessage = () => this.showOtherTabScreen();
@@ -315,6 +318,7 @@ export default class GameScene extends Phaser.Scene {
     this.events.once("shutdown", () => {
       this.game.events.off("hidden", this.saveGame, this);
       this.game.events.off("blur", this.saveGame, this);
+      this.game.events.off("resume", this.catchUp, this);
       this.tabChannel.close();
     });
 
@@ -342,9 +346,14 @@ export default class GameScene extends Phaser.Scene {
 
     // rawDelta: the real time since the last frame, in ms. Phaser's delta is smoothed, and capped at 16.7 ms when the window has no focus,
     // so under 60 FPS it would make production and play time run slower than real time.
-    const frameTime = this.game.loop.rawDelta;
-    this.playTime += frameTime;
-    const elapsedTime = frameTime / 1000;
+    this.produce(this.game.loop.rawDelta);
+    this.refreshUi();
+  }
+
+  // Adds what the buildings produce in this time (in ms), and counts it as played
+  produce(time) {
+    this.playTime += time;
+    const elapsedTime = time / 1000;
 
     for (const building of this.buildings) {
       const gain =
@@ -352,8 +361,12 @@ export default class GameScene extends Phaser.Scene {
       building.produced += gain;
       this.earnPoints(gain);
     }
+  }
 
-    this.refreshUi();
+  // The tab is shown again: the time it was hidden is produced at once, so the game went on in the background
+  catchUp(hiddenTime) {
+    if (this.otherTabPlaying) return;
+    this.produce(hiddenTime);
   }
 
   refreshUi() {
