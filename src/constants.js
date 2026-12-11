@@ -10,11 +10,28 @@ export const GAME_HEIGHT = 1080;
 // How much bigger than 1920x1080 the screen is (about 1.33 on a 2K screen)
 const getFitScale = (width, height) =>
   Math.min(width / GAME_WIDTH, height / GAME_HEIGHT) * devicePixelRatio;
-const AVAILABLE_SCALE = Math.max(
-  getFitScale(screen.width, screen.height),
-  getFitScale(innerWidth, innerHeight),
-);
-export const RENDER_SCALE = Phaser.Math.Clamp(AVAILABLE_SCALE, 1, 2);
+
+// The scale for the screen the window is on right now
+function getRenderScale() {
+  const availableScale = Math.max(
+    getFitScale(screen.width, screen.height),
+    getFitScale(innerWidth, innerHeight),
+  );
+  return Phaser.Math.Clamp(availableScale, 1, 2);
+}
+
+// let, not const: updateRenderScale() can change it, and every file that imports it then sees the new value
+export let RENDER_SCALE = getRenderScale();
+
+// Computes the scale again, in case the window moved to another screen (see main.js). Returns true when it changed.
+export function updateRenderScale() {
+  const scale = getRenderScale();
+  if (scale === RENDER_SCALE) {
+    return false;
+  }
+  RENDER_SCALE = scale;
+  return true;
+}
 
 // Left side: score and click button
 export const PLAY_AREA_X = 255;
