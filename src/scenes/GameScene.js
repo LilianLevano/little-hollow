@@ -20,6 +20,7 @@ import {
   GAME_WIDTH,
   GAME_HEIGHT,
   RENDER_SCALE,
+  RIFT_LIGHT,
   PLAY_AREA_X,
   SCORE_FRAME_Y,
   CLICK_BUTTON_SCALE,
@@ -87,7 +88,8 @@ export default class GameScene extends Phaser.Scene {
     this.cameras.main
       .setZoom(RENDER_SCALE)
       .centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
-    this.cameras.main.fadeIn(800);
+    // Fades in from the light of the rift, the color the start screen ends on
+    this.cameras.main.fadeIn(900, RIFT_LIGHT.r, RIFT_LIGHT.g, RIFT_LIGHT.b);
 
     // Background: the image, the glow on its portal and the fireflies. They are made first, so they stay behind everything.
     this.background = this.add.image(0, 0, "background").setOrigin(0);
