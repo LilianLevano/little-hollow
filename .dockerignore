@@ -1,0 +1,17 @@
+# Everything the build does not need: only index.html, src/, public/ and package*.json go in the image
+.git
+.gitignore
+.claude
+.idea
+.vscode
+.env*
+*.local
+*.log
+*.md
+node_modules
+dist
+tests
+scripts
+Dockerfile
+docker-compose.yml
+.dockerignore

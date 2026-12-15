@@ -1,0 +1,16 @@
+# Runs behind the central cloudflared container of the server.
+# Tunnel route: http://little-hollow:8080
+# No ports: cloudflared reaches this service through the little-hollow_default network.
+name: little-hollow
+
+services:
+  little-hollow:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
