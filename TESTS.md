@@ -34,7 +34,7 @@ Houd de console open (F12 → Console): tijdens alle tests mag er **geen rode fo
 
 | # | Test | Stappen | Verwacht resultaat |
 | --- | --- | --- | --- |
-| 1 | Startscherm | Pagina openen, dan klikken | "Click to enter..." knippert. Na de klik: geluid, het beeld wordt zwart en het spel verschijnt |
+| 1 | Startscherm | Pagina openen, dan klikken | "Click to enter" knippert. Na de klik: geluid, het beeld duikt in de rift en wordt helemaal licht, dan verschijnt het spel |
 | 2 | Klikken | Op de grote knop klikken | Score +1, robijnen springen eruit, "+1" stijgt op, klikgeluid |
 | 3 | Save na een aankoop | Een farm kopen en meteen F5 | De farm is er nog, de score is niet teruggegaan |
 | 4 | Save bij sluiten | 20 keer klikken, het tabblad binnen 5 s sluiten, het spel opnieuw openen | De 20 punten zijn er nog |

@@ -36,7 +36,7 @@ Het onderzoek is hybride: het spel is het praktische deel, en vier deelvragen wo
 | 3 | Welke client-side maatregelen helpen tegen cheaten en wat zijn hun beperkingen? | Van negen cheatpogingen worden er zes gedetecteerd, één levert niets meer op en twee gaan erdoor. Alleen een server kan cheaten echt tegenhouden. | [deelvraag 3](docs/verslag/deelvragen/deelvraag%203.docx) |
 | 4 | Hoeveel sprites en animaties kan de game aan voordat de prestaties dalen (onder 60 fps)? | Met tweens en particles ongeveer 8.750 sprites op de pc en 1.900 op de laptop. Het echte spel toont er ruim minder dan 1.000. | [deelvraag 4](docs/verslag/deelvragen/deelvraag%204.docx), [BENCHMARK_RESULTATEN.md](BENCHMARK_RESULTATEN.md) |
 
-De volledige conclusie staat in het [eindverslag](docs/verslag/deelvragen/finale-verslag-little-hollow.docx).
+De volledige conclusie staat in het [eindverslag](docs/verslag/finale-verslag-little-hollow.docx).
 
 ## Het spel
 
@@ -98,7 +98,8 @@ Loopt het spel traag? Controleer of grafische versnelling aan staat in je browse
 | [deelvragen/deelvraag 1.docx](docs/verslag/deelvragen/deelvraag%201.docx) | Wat Phaser doet en wat zelf geschreven is, per onderdeel |
 | [deelvragen/deelvraag 3.docx](docs/verslag/deelvragen/deelvraag%203.docx) | De anti-cheatmaatregelen, de cheatpogingen en de beperkingen |
 | [deelvragen/deelvraag 4.docx](docs/verslag/deelvragen/deelvraag%204.docx) | De prestatietest op pc en laptop, met en zonder animaties, en alle pogingen |
-| [deelvragen/finale-verslag-little-hollow.docx](docs/verslag/deelvragen/finale-verslag-little-hollow.docx) | Het eindverslag: aanpak, resultaten per deelvraag, conclusie en bronnen |
+| [finale-verslag-little-hollow.docx](docs/verslag/finale-verslag-little-hollow.docx) | Het eindverslag: aanpak, resultaten per deelvraag, conclusie en bronnen |
+| [reflectieverslag-little-hollow.docx](docs/verslag/reflectieverslag-little-hollow.docx) | De reflectie per leerdoel (STARR), wat goed en minder goed ging |
 
 Deelvraag 2 heeft geen apart Word-document: de uitwerking staat in `SIMULATIE.md`.
 
@@ -139,7 +140,7 @@ little-hollow/
 ├── public/assets/optimized/ afbeeldingen en geluiden
 ├── scripts/simulate.js     simulatie van de kostencurve, in Node
 ├── tests/                  automatische tests (Vitest)
-├── docs/verslag/           topic, pitches, deelvragen en eindverslag
+├── docs/verslag/           topic, pitches, deelvragen, eindverslag en reflectie
 ├── Dockerfile              productie-image: build met Vite, daarna nginx
 └── docker-compose.yml      start de container op de server
 ```
@@ -217,7 +218,7 @@ docker compose up -d --build
 
 ## AI-gebruik en credits
 
-- **Claude** was de gids tijdens het hele project: stappenplannen, uitleg over Phaser en game development, en voorbeeldcode. De prestatietest, de `StartScene`, de automatische tests en de Docker-bestanden zijn volledig door AI gegenereerd. Meer uitleg staat in het [eindverslag](docs/verslag/deelvragen/finale-verslag-little-hollow.docx).
+- **Claude** was de gids tijdens het hele project: stappenplannen, uitleg over Phaser en game development, en voorbeeldcode. De prestatietest, de `StartScene`, de automatische tests en de Docker-bestanden zijn volledig door AI gegenereerd. Meer uitleg staat in het [eindverslag](docs/verslag/finale-verslag-little-hollow.docx).
 - **Afbeeldingen**: gegenereerd met ChatGPT, in een stijl geïnspireerd op Breath of the Wild.
 - **[Phaser](https://phaser.io/) 4**, **[Vite](https://vite.dev/)** en **[Vitest](https://vitest.dev/)**: MIT-licentie.
 - **Lettertype**: [Lilita One](https://fontsource.org/fonts/lilita-one), SIL Open Font License 1.1.
