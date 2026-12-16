@@ -217,7 +217,7 @@ docker compose up -d --build
 
 ## AI-gebruik en credits
 
-- **Claude** was de gids tijdens het hele project: stappenplannen, uitleg over Phaser en game development, en voorbeeldcode. De prestatietest, de `StartScene` en de automatische tests zijn volledig door AI gegenereerd. Meer uitleg staat in het [eindverslag](docs/verslag/deelvragen/finale-verslag-little-hollow.docx).
+- **Claude** was de gids tijdens het hele project: stappenplannen, uitleg over Phaser en game development, en voorbeeldcode. De prestatietest, de `StartScene`, de automatische tests en de Docker-bestanden zijn volledig door AI gegenereerd. Meer uitleg staat in het [eindverslag](docs/verslag/deelvragen/finale-verslag-little-hollow.docx).
 - **Afbeeldingen**: gegenereerd met ChatGPT, in een stijl geïnspireerd op Breath of the Wild.
 - **[Phaser](https://phaser.io/) 4**, **[Vite](https://vite.dev/)** en **[Vitest](https://vitest.dev/)**: MIT-licentie.
 - **Lettertype**: [Lilita One](https://fontsource.org/fonts/lilita-one), SIL Open Font License 1.1.

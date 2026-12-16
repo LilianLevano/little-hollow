@@ -1,22 +1,22 @@
 # Prestatietest Little Hollow – volledige resultaten (pc + laptop)
 
-> **Instructions pour la session Claude qui fait le .docx**
+> **Instructies voor de Claude-sessie die het .docx-bestand maakt**
 >
-> - Ce fichier contient TOUTES les données du test de performance (carte Trello 24, deelvraag 4) : chaque essai, sur deux machines.
-> - Fais-en un document Word **en néerlandais**, à rendre pour le cours Future Portfolio (projet Little Hollow, Phaser 4 + Vite).
-> - **N'invente aucune donnée** et ne recalcule pas les médianes : tout est déjà vérifié ici. Recopie les nombres tels quels (virgule décimale, point pour les milliers).
-> - Structure conseillée :
+> - Dit bestand bevat ALLE gegevens van de prestatietest (Trello-kaart 24, deelvraag 4): elke poging, op twee machines.
+> - Maak er een Word-document van **in het Nederlands**, in te dienen voor het vak Future Portfolio (project Little Hollow, Phaser 4 + Vite).
+> - **Verzin geen gegevens** en herbereken de medianen niet: alles is hier al gecontroleerd. Neem de getallen over zoals ze er staan (decimale komma, punt voor de duizendtallen).
+> - Aanbevolen structuur:
 >   1. Deelvraag
->   2. Testopzet (méthode)
->   3. Testomgeving (les 2 machines)
->   4. Resultaten : la vergelijkingstabel pc + laptop, puis les limites
+>   2. Testopzet (methode)
+>   3. Testomgeving (de 2 machines)
+>   4. Resultaten: de vergelijkingstabel pc + laptop, daarna de grenzen
 >   5. Analyse
 >   6. Conclusie
 >   7. Beperkingen
->   8. Bijlage : les tableaux détaillés par essai
-> - Les tableaux détaillés (chaque poging) vont **en bijlage**. Dans le texte principal, garde les tableaux de médianes et le tableau des limites.
-> - Ne fais **jamais** de comparaison entre Phaser et du JavaScript « vanilla ».
-> - La version de Zen n'a pas été notée : laisse « versie … » pour que je la complète.
+>   8. Bijlage: de gedetailleerde tabellen per poging
+> - De gedetailleerde tabellen (elke poging) komen **in de bijlage**. Houd in de hoofdtekst de tabellen met medianen en de tabel met de grenzen.
+> - Maak **nooit** een vergelijking tussen Phaser en "vanilla" JavaScript.
+> - De versie van Zen is 1.24.3b, op beide machines.
 
 ---
 
@@ -93,8 +93,8 @@ Het aantal actieve tweens en particles staat live op het scherm en in de resulta
 
 Contextregels:
 
-- **Pc**: Renderer: WebGL · Canvas 2560×1440 · Scherm 240 Hz · GPU NVIDIA GeForce RTX 5060 · CPU AMD Ryzen 7 5800X · Browser Zen, versie …
-- **Laptop**: Renderer: WebGL · Canvas 1920×1080 · Scherm 60 Hz · GPU AMD Radeon 680M (geïntegreerd) · CPU AMD Ryzen 7 7735HS · RAM ca. 30 % vrij · Browser Zen, versie … · Op netstroom: ja
+- **Pc**: Renderer: WebGL · Canvas 2560×1440 · Scherm 240 Hz · GPU NVIDIA GeForce RTX 5060 · CPU AMD Ryzen 7 5800X · Browser Zen, versie 1.24.3b
+- **Laptop**: Renderer: WebGL · Canvas 1920×1080 · Scherm 60 Hz · GPU AMD Radeon 680M (geïntegreerd) · CPU AMD Ryzen 7 7735HS · RAM ca. 30 % vrij · Browser Zen, versie 1.24.3b · Op netstroom: ja
 
 Opmerkingen bij de omgeving:
 
@@ -209,11 +209,11 @@ Opmerking bij de laptop:
 - **Tot 2.000 sprites merkt de pc niets.** In alle modi blijft hij op of vlak bij het maximum van het scherm (240 FPS). Pas vanaf 5.000 sprites daalt de FPS duidelijk.
 - **Tot 1.000 sprites merkt de laptop niets.** In alle modi blijft hij op het maximum van zijn scherm (59,9 FPS). Tussen 2.000 en 5.000 sprites zakt hij snel weg: bij 5.000 haalt hij nog maar 19–27 FPS.
 - **Particles kosten meer dan tweens.** Op de pc bij 5.000 sprites: tweens 182,3 FPS, particles 142,7 FPS. Een particle wordt elke frame verplaatst, vervaagd en apart getekend met `ADD`-blending. Een tween past alleen twee waarden aan van een sprite die al getekend werd.
-- **De kosten tellen bijna op.** Frametijd op de pc bij 5.000 sprites:
-  - tweens: 5,5 ms;
-  - particles: 7,0 ms;
-  - all: 8,2 ms.
-  - Dat is iets minder dan de som. Een deel van het werk (de sprites verplaatsen, de achtergrond tekenen) gebeurt maar één keer, ook met beide animaties.
+- **De kosten tellen gewoon op.** Frametijd op de pc bij 10.000 sprites, waar none 6,5 ms duurt:
+  - tweens: 12,2 ms, dus 5,7 ms extra;
+  - particles: 13,7 ms, dus 7,2 ms extra;
+  - all: 19,5 ms, dus 13,0 ms extra.
+  - Dat is bijna precies de som van de twee (12,9 ms). Bij 5.000 sprites is dit niet te berekenen, omdat none daar nog tegen het maximum van het scherm zit (239,8 FPS).
 - **De pc heeft ongeveer 4,5 tot 6 keer meer marge dan de laptop.** De laptop tekende bovendien een kleinere canvas (44 % minder pixels). Met hetzelfde scherm zou het verschil nog iets groter zijn.
 - **Schokken.** Ook als de gemiddelde FPS hoog blijft, kan één frame lang duren (bv. pc none 5.000, poging 2: één frame van 50,0 ms). Daarom worden 3 pogingen gedaan en de mediaan genomen. Bij hoge aantallen worden de langste frames duidelijk langer: op de laptop tot meer dan 200 ms bij 10.000 sprites, wat zichtbaar hapert.
 
@@ -221,7 +221,7 @@ Opmerking bij de laptop:
 
 In Little Hollow staan veel minder objecten op het scherm dan in deze test:
 
-- het dorp toont max. 13 kopieën per gebouw, voor 10 gebouwen (ca. 130 icoontjes);
+- de grote weergave van het eiland toont max. 12 kopieën per gebouw, voor 10 gebouwen (max. 120 icoontjes);
 - daarbij komen de interface (shop, upgrades, score) en ca. 15 vuurvliegjes;
 - en enkele tweens (gloed van het portaal, hover-effecten).
 

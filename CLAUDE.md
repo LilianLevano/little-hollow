@@ -40,9 +40,12 @@ Une entrée en **néerlandais**, en lisant le code depuis mon dernier commit :
 - `src/constants.js` : toutes les positions et tailles (layout en 1920x1080, `RENDER_SCALE` pour les écrans plus grands).
 - `src/scenes/StartScene.js` : écran de départ, preload des assets.
 - `src/scenes/GameScene.js` : le jeu (score, bouton de clic, shop, upgrades, village, production).
+- `src/scenes/VillageScene.js` : la grande vue de l'île, ouverte par-dessus GameScene (le jeu continue derrière).
+- `src/scenes/BenchScene.js` : le test de performance, lancé seulement avec `?bench=N` (et `&anim=none|tweens|particles|all`).
 - `src/ui/ScrollPanel.js` : listes qui défilent (shop et village) avec fondu sur les bords.
 - `src/data/buildings.js` : les 10 bâtiments (coût, production).
 - `src/data/upgrades.js` : les upgrades (click, global, par bâtiment), data-driven.
+- `src/data/achievements.js` : les 20 achievements (dont 3 secrets), +2 % de production chacun.
 - `src/save.js` : sauvegarde dans `localStorage`.
 - `src/utils.js` : formatage des nombres, styles de texte.
 - `src/hwWarning.js` : avertissement si le navigateur n'a pas d'accélération graphique.
@@ -50,7 +53,11 @@ Une entrée en **néerlandais**, en lisant le code depuis mon dernier commit :
 - `tests/` : les tests Vitest (utils, save, data, achievements, rules).
 - `TESTS.md` : comment lancer les tests, et la liste des tests manuels.
 - `scripts/simulate.js` + `SIMULATIE.md` : simulation de la courbe des coûts.
-- `public/assets/optimized/` : images du jeu.
+- `BENCHMARK_RESULTATEN.md` + `BENCHMARK_LAPTOP.md` : résultats du test de performance (pc et laptop).
+- `public/assets/optimized/` : images et sons du jeu.
+- `Dockerfile` + `docker-compose.yml` : mise en ligne (build Vite, puis nginx derrière un Cloudflare Tunnel).
+- `docs/verslag/` : les documents Word du cours, en néerlandais (topic, pitchs, deelvragen, verslag final).
+- `README.md` : présentation du projet, en néerlandais.
 
 ## Commandes
 

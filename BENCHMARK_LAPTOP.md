@@ -15,11 +15,11 @@ Dezelfde test als op de pc, nu uitgevoerd op een minder krachtige laptop. Datum:
 | GPU | AMD Radeon 680M (geïntegreerd, geen aparte grafische kaart). WebGL meldt "ANGLE (AMD, Radeon R9 200 Series Direct3D11 vs_5_0 ps_5_0), or similar": dat is een generieke naam die de browser toont in plaats van de echte GPU (bescherming tegen fingerprinting). |
 | CPU | AMD Ryzen 7 7735HS |
 | RAM | ca. 30 % vrij tijdens de test |
-| Browser | Zen, laatste versie (versienummer niet genoteerd) |
+| Browser | Zen (gebaseerd op Firefox), versie 1.24.3b |
 | Op netstroom | ja |
 
 Contextregel:
-Renderer: WebGL · Canvas 1920×1080 · Scherm 60 Hz · GPU AMD Radeon 680M (geïntegreerd; WebGL meldt "Radeon R9 200 Series", gemaskeerd door de browser) · CPU AMD Ryzen 7 7735HS · RAM ca. 30 % vrij tijdens de test · Browser Zen, versie … · Op netstroom: ja
+Renderer: WebGL · Canvas 1920×1080 · Scherm 60 Hz · GPU AMD Radeon 680M (geïntegreerd; WebGL meldt "Radeon R9 200 Series", gemaskeerd door de browser) · CPU AMD Ryzen 7 7735HS · RAM ca. 30 % vrij tijdens de test · Browser Zen, versie 1.24.3b · Op netstroom: ja
 
 ## Methode
 
