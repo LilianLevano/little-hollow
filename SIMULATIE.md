@@ -31,7 +31,7 @@ Het is onmogelijk om bij elke kleine prijswijziging 2 uur te spelen om te testen
 
 Het script draait in **Node**, zonder Phaser en zonder browser. Dat kan omdat `src/data/buildings.js` en `src/data/upgrades.js` gewone JavaScript-bestanden zijn die Phaser niet gebruiken.
 
-1. **Dezelfde data en formules als het spel.** Het script importeert `BUILDINGS` en `UPGRADES` en gebruikt dezelfde formules als `GameScene.js`: prijs, klikkracht, productie per building en beschikbaarheid van upgrades.
+1. **Dezelfde data en formules als het spel.** Het script importeert `BUILDINGS` en `UPGRADES` en gebruikt dezelfde formules als `src/rules.js`: prijs, klikkracht, productie per building en beschikbaarheid van upgrades.
 2. **Een slimme speler.** Op elk moment bekijkt de speler alle mogelijke aankopen en kiest die met de kortste **terugverdientijd**:
 
    ```
@@ -86,4 +86,5 @@ De belangrijkste les: niet de prijsstijging per aankoop bepaalt hoe lang het spe
 
 - De gesimuleerde speler is perfect: hij rekent altijd de beste aankoop uit en verliest geen tijd. Echte spelers zijn trager.
 - Een opgeslagen spel, pauzes en offline tijd worden niet gesimuleerd.
-- Als de formules in `GameScene.js` veranderen, moeten ze ook in het script aangepast worden, anders klopt de simulatie niet meer.
+- De bonus van de achievements (+2 % productie per achievement, tot +40 % met alle 20) zit niet in het script. In het echte spel ligt de productie dus hoger dan in de simulatie.
+- Als de formules in `src/rules.js` veranderen, moeten ze ook in het script aangepast worden, anders klopt de simulatie niet meer.

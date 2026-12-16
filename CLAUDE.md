@@ -42,7 +42,7 @@ Une entrée en **néerlandais**, en lisant le code depuis mon dernier commit :
 - `src/scenes/GameScene.js` : le jeu (score, bouton de clic, shop, upgrades, village, production).
 - `src/scenes/VillageScene.js` : la grande vue de l'île, ouverte par-dessus GameScene (le jeu continue derrière).
 - `src/scenes/BenchScene.js` : le test de performance, lancé seulement avec `?bench=N` (et `&anim=none|tweens|particles|all`).
-- `src/ui/ScrollPanel.js` : listes qui défilent (shop et village) avec fondu sur les bords.
+- `src/ui/ScrollPanel.js` : listes qui défilent (shop, stats et achievements) avec fondu sur les bords.
 - `src/data/buildings.js` : les 10 bâtiments (coût, production).
 - `src/data/upgrades.js` : les upgrades (click, global, par bâtiment), data-driven.
 - `src/data/achievements.js` : les 20 achievements (dont 3 secrets), +2 % de production chacun.

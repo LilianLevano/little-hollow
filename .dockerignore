@@ -12,6 +12,7 @@ node_modules
 dist
 tests
 scripts
+docs
 Dockerfile
 docker-compose.yml
 .dockerignore
