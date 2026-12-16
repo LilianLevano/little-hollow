@@ -1,19 +1,24 @@
+// Plays a whole game on its own, without Phaser or a browser, to check the prices: when does each building and upgrade come?
+// Run it with: node scripts/simulate.js (explained in SIMULATIE.md)
+
 import {BUILDINGS} from '../src/data/buildings.js'
 import {UPGRADES} from '../src/data/upgrades.js'
 
-// Settings of the simulated player
+// Settings of the simulated player. COST_GROWTH is the same as in src/rules.js.
 const CLICKS_PER_SECOND = 5
 const MAX_HOURS = 10
 const COST_GROWTH = 1.15
 
-// Same starting state as the game
-
+// Multiplies the price of each building once per rank, to test other prices. At 1, they are the real ones of buildings.js.
 const TIER_FACTOR = 1
+
+// Same starting state as the game: no points, nothing bought
 const buildings = BUILDINGS.map(b => ({...b, cost: Math.round(b.cost * TIER_FACTOR ** (b.id - 1)), count: 0}))
 const upgrades = UPGRADES.map(u => ({...u, bought: false}))
 let score = 0
 
-// Same formulas as GameScene
+// Same formulas as src/rules.js, written again here to work on the variables above.
+// Only the achievement bonus (+2 % each) is left out, so the real game goes a little faster.
 function getCost(building){
     return Math.floor(building.cost * COST_GROWTH ** building.count)
 }
@@ -45,7 +50,7 @@ function isUpgradeAvailable(u){
     return buildings.find(b => b.id === u.target).count >= (u.unlockAt ?? 1)
 }
 
-// How many points per second a purchase would add
+// How many points per second a purchase would add: the purchase is made, measured, then undone
 function gainOf(option){
     const before = getTotalProduction() + getClickPower() * CLICKS_PER_SECOND
     option.apply()
@@ -72,13 +77,17 @@ function bestOption(){
     return best
 }
 
+// A time in seconds as hours and minutes: 6180 → "1h43"
 function formatTime(seconds){
     const minutes = Math.floor(seconds / 60)
     return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`
 }
 
+// Only the first purchase of each building and upgrade is printed
 const alreadyShown = new Set()
 
+// One turn is one second of the game: the player earns points, then buys the best choice as long as there are enough points for it.
+// It stops at the first hollow rift (the last building), or after MAX_HOURS.
 for (let second = 0; second < MAX_HOURS * 3600; second++){
     score += getTotalProduction() + getClickPower() * CLICKS_PER_SECOND
 

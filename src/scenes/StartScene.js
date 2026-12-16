@@ -22,6 +22,8 @@ const TITLE_Y = 450;
 // When the rift "opens" in entry-rift.wav (the deep whoom), in ms
 const RIFT_OPENS_AT = 1000;
 
+// The first screen. It loads all the images and sounds, shows the title, and dives into the rift when the player clicks or presses a key.
+// What is loaded or drawn as a texture here stays in the game: the other scenes use it by its name.
 export default class StartScene extends Phaser.Scene {
   constructor() {
     super("StartScene");
@@ -33,6 +35,8 @@ export default class StartScene extends Phaser.Scene {
       .centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
     this.makeLoadingBar();
 
+    // The first value is the name used in the code, the second one is the file.
+    // For a building, an upgrade or an achievement, the name is its icon, and the file is called the same.
     this.load.image("click-image", `${ASSETS}/clic-button.png`);
     this.load.image("background", `${ASSETS}/background.webp`);
     this.load.image("building-contour", `${ASSETS}/building-contour.png`);
@@ -108,7 +112,8 @@ export default class StartScene extends Phaser.Scene {
   }
 
   update(time) {
-    // The letters float like a wave, each one a little after the previous one
+    // The letters float like a wave, each one a little after the previous one.
+    // baseY is where a letter belongs, lift is how far above it the letter still is while it drops in (see makeWord).
     for (const letter of this.letters) {
       letter.y =
         letter.baseY +
@@ -166,6 +171,9 @@ export default class StartScene extends Phaser.Scene {
 
   // Small textures drawn with code for the game itself (GameScene and VillageScene use them)
   makeGameTextures() {
+    // Each one is drawn on a Graphics that isn't on the screen (make, not add), copied to a texture with generateTexture(), then destroyed.
+
+    // "sparkle": a white star with 4 branches, for the rubies that sparkle and the burst of an achievement
     const star = this.make.graphics();
 
     star.fillStyle(0xffffff);
@@ -186,6 +194,7 @@ export default class StartScene extends Phaser.Scene {
     star.generateTexture("sparkle", 64, 64);
     star.destroy();
 
+    // "firefly": see-through circles on top of each other, so the light gets stronger toward the center, with a white dot in the middle
     const glow = this.make.graphics();
     for (let radius = 16; radius > 0; radius -= 2) {
       glow.fillStyle(0xffd66b, 0.15);
@@ -197,6 +206,7 @@ export default class StartScene extends Phaser.Scene {
     glow.generateTexture("firefly", 32, 32);
     glow.destroy();
 
+    // "portal-glow": the same idea in purple, for the glow on the portal of the background
     const portal = this.make.graphics();
     for (let radius = 64; radius > 0; radius -= 2) {
       portal.fillStyle(0xb430f3, 0.06);
@@ -205,6 +215,7 @@ export default class StartScene extends Phaser.Scene {
     portal.generateTexture("portal-glow", 128, 128);
     portal.destroy();
 
+    // "zone-shadow": the dark patch on a zone without a building. The circles stop at 48, so only its edge is soft.
     const shadow = this.make.graphics();
     for (let radius = 64; radius >= 48; radius -= 2) {
       shadow.fillStyle(0x000000, 0.12);
@@ -213,6 +224,7 @@ export default class StartScene extends Phaser.Scene {
     shadow.generateTexture("zone-shadow", 128, 128);
     shadow.destroy();
 
+    // "spotlight": 10 see-through triangles that all start at the lamp (bottom, middle), so the beam fades out toward the sky
     const beam = this.make.graphics();
     for (let i = 0; i < 10; i++) {
       const t = 1 - i / 10; // 1, 0.9, … 0.1: each layer is shorter and narrower than the one before
@@ -234,6 +246,7 @@ export default class StartScene extends Phaser.Scene {
   makeTitleTextures() {
     if (this.textures.exists("soft-dot")) return;
 
+    // createCanvas() gives a texture with the 2D context of the browser, which can draw gradients. refresh() makes Phaser use the result.
     const draw = (key, width, height, paint) => {
       const texture = this.textures.createCanvas(key, width, height);
       paint(texture.getContext());
@@ -397,6 +410,7 @@ export default class StartScene extends Phaser.Scene {
     });
   }
 
+  // The title, in one container that the parallax moves as a whole: the ruby, the two words, the line and the hint
   makeTitle() {
     this.title = this.add.container(TITLE_X, TITLE_Y);
     this.letters = [];
@@ -536,6 +550,7 @@ export default class StartScene extends Phaser.Scene {
       letter.x = x + advance(letter) / 2;
       x += advance(letter);
 
+      // update() sets the y of the letter from these, so the tween moves lift and not y
       letter.baseY = y;
       letter.lift = -70;
       letter.index = this.letters.length;
@@ -555,6 +570,7 @@ export default class StartScene extends Phaser.Scene {
     });
   }
 
+  // One small star appears, turns and disappears
   twinkle() {
     if (this.entering) return;
 
@@ -585,7 +601,7 @@ export default class StartScene extends Phaser.Scene {
     });
   }
 
-  // The player clicked: dive into the rift, timed on the sound
+  // The player clicked or pressed a key: dive into the rift, timed on the sound
   enter() {
     if (this.entering) return;
     this.entering = true;

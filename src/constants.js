@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 
+// The font of every text (main.js waits until it is loaded), and the folder of the images and sounds
 export const FONT = "Lilita One";
 export const ASSETS = "assets/optimized";
 
@@ -11,7 +12,7 @@ export const GAME_HEIGHT = 1080;
 const getFitScale = (width, height) =>
   Math.min(width / GAME_WIDTH, height / GAME_HEIGHT) * devicePixelRatio;
 
-// The scale for the screen the window is on right now
+// The scale for the screen the window is on right now. Never under 1 (it would be blurry) or above 2 (too many pixels to draw).
 function getRenderScale() {
   const availableScale = Math.max(
     getFitScale(screen.width, screen.height),
@@ -45,8 +46,11 @@ export const CLICK_BUTTON_SCALE = 0.42;
 // Right side: the shop
 export const SHOP_WIDTH = 436;
 export const SHOP_X = GAME_WIDTH - 28 - SHOP_WIDTH;
+
+// How much a card, a tile or an achievement logo grows when it is hovered
 export const HOVER_SCALE = 1.04;
 
+// The upgrade tiles: one row above the buildings. The gap spreads them over the whole width of the shop.
 export const MAX_VISIBLE_UPGRADES = 4;
 export const UPGRADES_Y = 90;
 export const UPGRADE_SIZE = 100;
@@ -54,13 +58,15 @@ export const UPGRADE_GAP =
   (SHOP_WIDTH - UPGRADE_SIZE * MAX_VISIBLE_UPGRADES) /
   (MAX_VISIBLE_UPGRADES - 1);
 
+// The building cards: a list that scrolls, from BUILDINGS_Y to the bottom of the screen. A card is 3 times wider than high, like its frame image.
 export const BUILDINGS_Y = 226;
 export const SHOP_LIST_HEIGHT = GAME_HEIGHT - 20 - BUILDINGS_Y;
 export const CARD_GAP = 8;
 export const CARD_WIDTH = SHOP_WIDTH;
 export const CARD_HEIGHT = CARD_WIDTH / 3;
 
-// Right side: The stats panel. It slides over the upgrades and the shop, under the Stats button
+// Right side: the Stats panel, and the Achievements panel at the same place. They slide over the upgrades and the shop, under the buttons that open them.
+// STATS_LIST: the part that scrolls, under the title. STATS_SLIDE: how far to the right a closed panel waits, just outside the screen.
 export const STATS_X = SHOP_X - 110;
 export const STATS_Y = UPGRADES_Y;
 export const STATS_WIDTH = SHOP_WIDTH + 110;
@@ -69,12 +75,12 @@ export const STATS_LIST_Y = STATS_Y + 90;
 export const STATS_LIST_HEIGHT = STATS_HEIGHT - 110;
 export const STATS_SLIDE = GAME_WIDTH - STATS_X;
 
+// The tooltip, on the left of the shop. TOOLTIP_MIN_Y: the highest it can go there. TOOLTIP_LEFT: its left edge there.
 export const TOOLTIP_WIDTH = 620;
 export const TOOLTIP_MIN_Y = 290;
 export const TOOLTIP_LEFT = SHOP_X - 12 - TOOLTIP_WIDTH;
 
-// Middle: the village, one row per type of building (like Cookie Clicker), up to the shop.
-// It scrolls in a window as high as the shop list, so both lists line up.
+// Middle: the column between the click button and the shop, where the little island stands
 export const VILLAGE_X = 515;
 export const VILLAGE_WIDTH = SHOP_X - 16 - VILLAGE_X;
 
@@ -90,10 +96,11 @@ export const ISLAND_MAX_HEIGHT = GAME_HEIGHT - 40;
 // Size of a building on its zone, in pixels of the original image (a zone is about 250 px wide)
 export const ISLAND_BUILDING_SIZE = 200;
 
-// Tint of a building the player doesn't own yet: its colors are multiplied by this one (0x404040 keeps about 25% of the light)
+// Tint of a building the player doesn't own yet: its colors are multiplied by this one (0x181818 keeps about 9% of the light)
 export const ISLAND_DARK_TINT = 0x181818;
 
-// The dark patch over a zone the player hasn't lit yet, in pixels of the original image: a little bigger than the zone, so its soft edge covers the ring
+// The dark patch over a zone the player hasn't lit yet, in pixels of the original image: a little bigger than the zone, so its soft edge covers the ring.
+// ZONE_SHADOW is for the little island, CLEARING_SHADOW for the big one.
 export const ZONE_SHADOW_WIDTH = 300;
 export const ZONE_SHADOW_HEIGHT = 160;
 export const CLEARING_SHADOW_WIDTH = 340;
@@ -145,10 +152,10 @@ export const CLEARING_SLOTS = [
   [-0.35, 0.28],
 ];
 
-// Scrolling lists (shop and village): how close to an edge the items start to fade out
+// Scrolling lists (shop, Stats and Achievements): how close to an edge the items start to fade out
 export const SCROLL_FADE = 64;
 
-// Center of the portail in the background image, where its glow pulses
+// Center of the portal of the background, where its glow pulses. In the 1920x1080 layout, not in pixels of the image.
 export const PORTAL_X = 558;
 export const PORTAL_Y = 257;
 

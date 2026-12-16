@@ -76,6 +76,7 @@ import {
   ACHIEVEMENT_LOCKED_TINT,
 } from "../constants.js";
 
+// The game itself, started by StartScene. The state of the player (score, buildings, upgrades, achievements) lives here, on `this`.
 export default class GameScene extends Phaser.Scene {
   // ==================== SETUP AND GAME LOOP ====================
   // create() builds the whole scene once. update() runs every frame: production first, then the display.
@@ -128,26 +129,29 @@ export default class GameScene extends Phaser.Scene {
 
     // Game state: a new game, then the save (if there is one) on top of it
     this.score = 0;
-    this.totalProduced = 0;
-    this.clickProduced = 0;
+    this.totalProduced = 0; // every point ever earned: spending points doesn't lower it
+    this.clickProduced = 0; // the part of it that comes from clicks
     this.clickCount = 0;
     this.startedAt = Date.now();
-    this.cheated = false;
-    this.playTime = 0;
+    this.cheated = false; // see ANTI-CHEAT
+    this.playTime = 0; // in ms
 
+    // Copies of the data ({ ...b }), with what the player owns added to them: the data files themselves never change.
+    // The upgrades are sorted from the cheapest, because layoutUpgrades() shows the first ones that are available.
     this.buildings = BUILDINGS.map((b) => ({ ...b, count: 0, produced: 0 }));
     this.upgrades = UPGRADES.map((u) => ({ ...u, bought: false })).sort(
       (a, b) => a.cost - b.cost,
     );
 
     this.achievements = ACHIEVEMENTS.map((a) => ({ ...a, unlocked: false }));
-    this.bigViewOpened = false;
-    this.clickTimes = [];
+    this.bigViewOpened = false; // for the achievement Bird's-Eye View
+    this.clickTimes = []; // when the clicks of the last second were made, for Lightning Hands
 
+    // The achievements whose popup still has to be shown, one at a time
     this.achievementQueue = [];
     this.showingAchievement = false;
 
-    this.otherTabPlaying = false;
+    this.otherTabPlaying = false; // see OTHER TAB
 
     this.loadGame();
 
@@ -232,7 +236,7 @@ export default class GameScene extends Phaser.Scene {
     this.makeStatsPanel();
     this.makeAchievementsPanel();
 
-    // Tooltip, hidden until a card or a tile is hovered
+    // Tooltip, hidden until something that has one is hovered (a card, a tile, an achievement or the score)
     this.tooltipFrame = this.add
       .image(SHOP_X - 12, 0, "building-contour")
       .setOrigin(1, 0)
@@ -294,7 +298,7 @@ export default class GameScene extends Phaser.Scene {
     // When a list scrolls, cards move under a pointer that doesn't: check what is under it every frame, not only when it moves
     this.input.setPollAlways();
 
-    // Timers: autosave, and the rubies that sparkle (the score one, and the shop ones the player can afford)
+    // Timer: autosave every 5 seconds, after a look for impossible values
     this.time.addEvent({
       delay: 5000,
       loop: true,
@@ -325,6 +329,7 @@ export default class GameScene extends Phaser.Scene {
       this.tabChannel.close();
     });
 
+    // Timers: the rubies that sparkle (the score one, then the shop ones the player can afford), and the achievements
     this.time.addEvent({
       delay: 1700,
       loop: true,
@@ -372,6 +377,7 @@ export default class GameScene extends Phaser.Scene {
     this.produce(hiddenTime);
   }
 
+  // Writes the state of the game on the screen, every frame
   refreshUi() {
     this.updateScoreText();
     this.updateShopState();
@@ -383,10 +389,12 @@ export default class GameScene extends Phaser.Scene {
   // The score, prices, click power and production. Nothing here touches the screen.
   // The calculations are in rules.js (tested without Phaser): these methods give them the state of this game.
 
+  // Changes the score only. Purchases use it with a negative amount.
   addScore(amount) {
     this.score += amount;
   }
 
+  // Points the player wins (clicks and production): they also count in the total produced
   earnPoints(amount) {
     this.addScore(amount);
     this.totalProduced += amount;
@@ -427,6 +435,7 @@ export default class GameScene extends Phaser.Scene {
   // ==================== SCORE AND CLICK BUTTON ====================
   // Left column: the button the player clicks, its effects, and the score above it.
 
+  // The button reacts in a circle, so its transparent corners don't. The circle is in pixels of the original image (940 x 940).
   makeClickButton() {
     const hitArea = new Phaser.Geom.Circle(470, 430, 380);
     this.clickButton = this.add
@@ -438,6 +447,7 @@ export default class GameScene extends Phaser.Scene {
         useHandCursor: true,
       })
       .on("pointerdown", (pointer) => {
+        // isTrusted comes from the browser: it is false for a click made by a script instead of a mouse or a finger
         if (!pointer.event.isTrusted) {
           this.flagCheat("synthetic click");
           return;
@@ -446,6 +456,7 @@ export default class GameScene extends Phaser.Scene {
         this.earnPoints(gain);
         this.clickProduced += gain;
         this.clickCount++;
+        // Keeps only the clicks of the last second
         this.clickTimes.push(this.time.now);
         this.clickTimes = this.clickTimes.filter(
           (t) => this.time.now - t < 1000,
@@ -455,6 +466,7 @@ export default class GameScene extends Phaser.Scene {
       });
   }
 
+  // What a click shows and plays: the button sinks, a pop (a little higher or lower each time), rubies, and the points won
   playClickEffects(pointer, gain) {
     // The button sinks a little, then springs back to its size
     this.tweens.killTweensOf(this.clickButton);
@@ -494,6 +506,7 @@ export default class GameScene extends Phaser.Scene {
     });
   }
 
+  // compactNumber for the production: it keeps the decimals, which matter at the start (0.3 points/s)
   updateScoreText() {
     this.scoreText.setText(`${formatNumber(this.score)}`);
     this.totalProductionText.setText(
@@ -502,9 +515,10 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ==================== VILLAGE ====================
-  // Middle column: one row per type of building the player owns, with a copy of the building for each one bought.
+  // Middle column: the little island, with one zone per type of building. A zone is dark until the player buys the first one.
+  // Its round button opens the big view (VillageScene), with a copy for each building owned (12 at most per type).
 
-  // One building on its zone of the little island
+  // One zone of the little island: its dark patch, its two searchlights, then the building in front of them
   makeIslandZone(building) {
     const { x, y } = pointOnImage(this.island, building.islandSpot);
 
@@ -521,6 +535,7 @@ export default class GameScene extends Phaser.Scene {
       this.makeSpotlight(x + offset, y, SPOTLIGHT_TILT),
     ];
 
+    // The origin is low in the image (0.75), so the building stands on the zone instead of being centered on it
     building.islandImage = fitInside(
       this.add.image(x, y, building.icon).setOrigin(0.5, 0.75),
       ISLAND_BUILDING_SIZE * this.island.scale,
@@ -529,6 +544,8 @@ export default class GameScene extends Phaser.Scene {
     this.updateIslandZone(building, false);
   }
 
+  // Makes a zone dark or lit, depending on whether the player owns the building.
+  // animate: true right after the purchase (pop, rubies, the light fades in), false when the scene starts (lit at once).
   updateIslandZone(building, animate) {
     const image = building.islandImage;
 
@@ -598,6 +615,8 @@ export default class GameScene extends Phaser.Scene {
   // ==================== SHOP ====================
   // Right column: the building cards and the upgrade tiles, buying them, and dimming what the player can't afford.
 
+  // One card of the shop. Everything in it is placed from the center of the card, so `left` is its left edge.
+  // hitArea is an invisible zone over the whole card, and the one that is hovered and clicked.
   makeBuildingRow(building, index) {
     const x = SHOP_X + CARD_WIDTH / 2;
     const y = BUILDINGS_Y + CARD_HEIGHT / 2 + index * (CARD_HEIGHT + CARD_GAP);
@@ -645,6 +664,7 @@ export default class GameScene extends Phaser.Scene {
     building.rubis = rubis;
   }
 
+  // Buys one building, if the player has enough points. The first one of a type lights up its zone on the island.
   buyBuilding(building) {
     const cost = this.getCost(building);
 
@@ -654,6 +674,7 @@ export default class GameScene extends Phaser.Scene {
       if (building.count === 1) {
         this.updateIslandZone(building, true);
       }
+      // The card is inside the list: its place on screen is its y in the list, plus how far the list has scrolled
       this.particles.explode(
         8,
         building.row.x,
@@ -668,7 +689,9 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // One tile of the shop. It starts hidden: layoutUpgrades() places it and shows it when the upgrade is available.
   makeUpgradeTile(upgrade) {
+    // Origin 0.46: the frame is drawn a little above the middle of its image
     const frame = this.add
       .image(0, 0, "upgrade-contour")
       .setOrigin(0.5, 0.46)
@@ -691,6 +714,7 @@ export default class GameScene extends Phaser.Scene {
     );
   }
 
+  // Buys an upgrade, if the player has enough points. Its tile disappears, so its tooltip has to be closed too.
   buyUpgrade(upgrade) {
     if (upgrade.bought) return;
     if (this.score < upgrade.cost) return;
@@ -706,6 +730,8 @@ export default class GameScene extends Phaser.Scene {
     this.saveGame();
   }
 
+  // Shows the cheapest available upgrades in a row (MAX_VISIBLE_UPGRADES at most) and hides the others.
+  // A tile that was already there slides to its new place, a new one appears right on it.
   layoutUpgrades() {
     const shown = this.upgrades
       .filter((u) => this.isUpgradeAvailable(u))
@@ -725,6 +751,7 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // The current prices and the numbers owned. What the player can't afford is dimmed.
   updateShopState() {
     for (const building of this.buildings) {
       const cost = this.getCost(building);
@@ -738,8 +765,9 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ==================== TOOLTIP ====================
-  // Hovering a shop card or an upgrade tile makes it grow, and shows its details next to the shop.
+  // One tooltip for the whole game, moved and filled again for what is hovered: shop cards, upgrade tiles, achievements and the score.
 
+  // Makes a card or a tile of the shop grow when it is hovered, and shows its tooltip. Returns target, so the caller can add its click.
   addHover(target, getInfo, icon) {
     // target is inside a card or a tile: parentContainer is that card, which grows a little on hover
     return target
@@ -754,6 +782,7 @@ export default class GameScene extends Phaser.Scene {
       });
   }
 
+  // Opens the tooltip next to target. getInfo is a function and not a text, so updateTooltip() can ask for fresh numbers every frame.
   // right: where the tooltip ends on the right. minY: the highest it can go (the score one can go higher than the shop ones).
   showTooltip(
     target,
@@ -783,6 +812,8 @@ export default class GameScene extends Phaser.Scene {
     this.tooltipIcon.setVisible(false);
   }
 
+  // Writes the text again, fits the frame to its height, and keeps the tooltip level with its target without leaving the screen.
+  // Called every frame, because the numbers change and the target can scroll.
   updateTooltip() {
     if (!this.tooltipInfo) return;
     this.tooltip.setText(this.tooltipInfo());
@@ -798,6 +829,7 @@ export default class GameScene extends Phaser.Scene {
     this.tooltipIcon.setY(y + frameHeight / 2);
   }
 
+  // The text of a building tooltip
   getBuildingInfo(building) {
     const each = this.getBuildingProduction(building);
     return [
@@ -810,6 +842,7 @@ export default class GameScene extends Phaser.Scene {
     ].join("\n");
   }
 
+  // The text of an upgrade tooltip
   getUpgradeInfo(upgrade) {
     return [
       capitalize(upgrade.name),
@@ -870,8 +903,9 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ==================== ACHIEVEMENTS ====================
-  // Checked every second by a timer in create(). Each unlocked one adds ACHIEVEMENT_BONUS to the production.
+  // Checked every second by a timer in create(), and at each click. Each unlocked one adds ACHIEVEMENT_BONUS to the production.
 
+  // Unlocks the ones whose condition is now true. It also shows a popup that had to wait until the big view was closed.
   checkAchievements() {
     for (const achievement of this.achievements) {
       if (!achievement.unlocked && achievement.condition(this)) {
@@ -881,6 +915,7 @@ export default class GameScene extends Phaser.Scene {
     this.showNextAchievement();
   }
 
+  // Marks it as unlocked, puts its popup in the queue and saves
   unlockAchievement(achievement) {
     achievement.unlocked = true;
     this.refreshAchievementsPanel();
@@ -889,6 +924,8 @@ export default class GameScene extends Phaser.Scene {
     this.saveGame();
   }
 
+  // The banner of the popup, under the logo: the name, the description and the bonus.
+  // The background is made after the texts, because it needs their height, but it comes first in the container, so it stays behind them.
   makeAchievementBanner(achievement) {
     const top = ACHIEVEMENT_LOGO_SIZE / 2 + 12;
     const left = -ACHIEVEMENT_BANNER_WIDTH / 2;
@@ -916,6 +953,8 @@ export default class GameScene extends Phaser.Scene {
     return this.add.container(0, 0, [background, name, details]);
   }
 
+  // Slides the Achievements panel in or out. Only one panel is open at a time, and the shop list under it stops scrolling.
+  // The panel itself only scrolls once it has arrived (onComplete).
   toggleAchievements() {
     if (this.statsOpen) this.toggleStats();
     this.achievementsOpen = !this.achievementsOpen;
@@ -1044,6 +1083,7 @@ export default class GameScene extends Phaser.Scene {
     return achievement.icon;
   }
 
+  // The text of an achievement tooltip. A secret that isn't unlocked yet gives nothing away.
   getAchievementInfo(achievement) {
     if (achievement.secret && !achievement.unlocked) {
       return ["???", "A secret achievement.", "Keep playing to find it!"].join(
@@ -1121,7 +1161,6 @@ export default class GameScene extends Phaser.Scene {
 
   // The frame of a panel that slides in over the shop (Stats or Achievements): its background, its title,
   // and a zone that stops clicks from reaching the shop under it
-
   makeSidePanelFrame(title) {
     const background = this.add
       .graphics()
@@ -1147,6 +1186,7 @@ export default class GameScene extends Phaser.Scene {
     return this.add.container(0, 0, [background, titleText, blocker]);
   }
 
+  // The Stats panel: two texts side by side, with one stat per line. The labels never change, updateStats() writes the values.
   makeStatsPanel() {
     this.statsFrame = this.makeSidePanelFrame("Stats");
 
@@ -1199,6 +1239,7 @@ export default class GameScene extends Phaser.Scene {
       .on("pointerdown", () => this.toggleStats());
   }
 
+  // Slides the Stats panel in or out, like toggleAchievements()
   toggleStats() {
     if (this.achievementsOpen) this.toggleAchievements();
     this.statsOpen = !this.statsOpen;
@@ -1215,6 +1256,7 @@ export default class GameScene extends Phaser.Scene {
     });
   }
 
+  // Writes the values, in the same order as the labels of makeStatsPanel(). Nothing to do while the panel is closed.
   updateStats() {
     if (!this.statsOpen) return;
 
@@ -1309,8 +1351,11 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ==================== SAVE ====================
-  // The game saves itself every 5 seconds, after each purchase, when the tab is hidden and when the window loses focus (see create()), and loads the save when the scene starts.
+  // The game saves itself every 5 seconds, after each purchase, when an achievement is unlocked, when the tab is hidden and when the window
+  // loses focus (see create()). It loads the save when the scene starts.
 
+  // Gives the state of the game to writeSave(). Only what can't be found again in the data files is kept: ids, numbers owned, points.
+  // version: to raise when the shape of the save changes. Nothing reads it yet.
   saveGame() {
     if (this.otherTabPlaying) return;
 
@@ -1335,6 +1380,8 @@ export default class GameScene extends Phaser.Scene {
     });
   }
 
+  // Puts the save on top of the new game. With ??, a value that an older save doesn't have keeps the one of a new game.
+  // An id that no longer exists in the data is skipped.
   loadGame() {
     const { save, tampered } = readSave();
     if (save == null) {

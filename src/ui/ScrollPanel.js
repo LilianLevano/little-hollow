@@ -1,16 +1,17 @@
 import Phaser from "phaser";
 import { GAME_HEIGHT, SCROLL_FADE } from "../constants.js";
 
-// A window on a list that is taller than the room it gets on screen (the shop cards, the village rows).
+// A window on a list that is taller than the room it gets on screen (the shop cards, the stats, the achievements).
 // Add the items to `content` where they would be without scrolling (the first one at the top of the window),
 // then tell the panel how tall the list is with setContentHeight().
 // The list scrolls with the mouse wheel or the arrows. Near an edge with hidden items, the items fade out
 // and an arrow shows that there is more to see.
 export default class ScrollPanel {
+  // x, y, width, height: the window. step: how far one click on an arrow scrolls. blockOutside: see below.
   constructor(scene, x, y, width, height, step, { blockOutside = false } = {}) {
     this.scene = scene;
     this.area = new Phaser.Geom.Rectangle(x, y, width, height);
-    this.step = step; // how far one click on an arrow scrolls
+    this.step = step;
     this.scroll = 0; // how many pixels of the list are hidden above the window, once the slide is over
     this.contentHeight = 0;
     this.enabled = true;
@@ -79,6 +80,7 @@ export default class ScrollPanel {
     return arrow;
   }
 
+  // How far the list can scroll: the part that doesn't fit in the window, or 0 when all of it does
   getMaxScroll() {
     return Math.max(0, this.contentHeight - this.area.height);
   }

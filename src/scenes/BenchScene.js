@@ -5,6 +5,7 @@ import { BUILDINGS } from "../data/buildings.js";
 
 import { textStyle, fitInside } from "../utils.js";
 
+// Longest side of a sprite, in the 1920x1080 layout
 const SPRITE_SIZE = 96;
 
 // The test: a warm-up first (not measured), then the measure itself. Times in ms.
@@ -70,8 +71,8 @@ export default class BenchScene extends Phaser.Scene {
     if (this.useParticles) this.makeParticles();
     this.makeSprites();
 
-    // How many tweens and particles are running, counted once per second: the text then
-    // changes once per second instead of every frame, so it doesn't weigh on the measure
+    // How many tweens and particles are running, counted once per second. Counted every frame, the numbers
+    // would change (and redraw) the text every frame, and that would weigh on the measure.
     this.countAnimations();
     this.time.addEvent({
       delay: 1000,
@@ -133,6 +134,7 @@ export default class BenchScene extends Phaser.Scene {
     }
   }
 
+  // Moves every sprite by its speed. delta: the time since the last frame, in ms.
   moveSprites(delta) {
     const seconds = delta / 1000;
 
@@ -188,6 +190,7 @@ export default class BenchScene extends Phaser.Scene {
     });
   }
 
+  // Without ?anim=particles or all, there is no emitter, so no particles
   countAnimations() {
     this.tweenCount = this.tweens.getTweens().length;
     this.particleCount = this.emitter
@@ -197,6 +200,7 @@ export default class BenchScene extends Phaser.Scene {
 
   // ==================== MEASURE ====================
 
+  // Called every frame: waits for the end of the warm-up, then counts the frames and the time until MEASURE_TIME
   measure() {
     if (this.phase === "done") return;
 
@@ -233,6 +237,7 @@ export default class BenchScene extends Phaser.Scene {
     }
   }
 
+  // The text at the top of the screen: the settings of the test and how far it is
   updateInfo() {
     let status = "done";
     if (this.phase === "warmup") status = "warm-up";
@@ -252,6 +257,7 @@ export default class BenchScene extends Phaser.Scene {
 
   // ==================== RESULTS ====================
 
+  // The results, in the console (to copy them) and on the screen
   showResults() {
     // The counts at the very end of the measure
     this.countAnimations();
@@ -276,7 +282,7 @@ export default class BenchScene extends Phaser.Scene {
       canvas,
       gpu: this.getGpuName(),
     });
-    // One line ready to paste in a Markdown table: | Sprites | Animaties | Gem. FPS | Min. FPS | Langste frame |
+    // One line ready to paste in a Markdown table: sprites, animations, average FPS, minimum FPS, longest frame (ms)
     console.log(
       `| ${this.spriteCount} | ${this.animMode} | ${averageFps} | ${minFps} | ${longestFrameMs} |`,
     );

@@ -10,6 +10,7 @@
 </head>
 
 <body>
+  <!-- Hidden until src/hwWarning.js sees that hardware acceleration is off -->
   <div id="hw-warning" class="hw-warning hidden">
     <p>
       ⚠️ The game is running slowly: hardware acceleration seems to be disabled.
@@ -19,6 +20,7 @@
     </p>
     <button id="hw-warning-close" class="hw-warning-close">OK</button>
   </div>
+  <!-- Phaser puts its canvas in here (parent in src/main.js) -->
   <div id="game"></div>
   <script type="module" src="/src/main.js"></script>
 </body>

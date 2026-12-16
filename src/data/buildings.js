@@ -1,3 +1,9 @@
+// The 10 types of buildings, from the cheapest to the most expensive (also their order in the shop).
+// - id: the number written in the save, and the one an upgrade aims at (its target). Don't change it, or old saves give the wrong building.
+// - icon: the name of its image, in Phaser and in public/assets/optimized/buildings/
+// - cost: the price of the first one. Each next one costs more (see getCost in rules.js).
+// - production: the points per second of one building, without upgrades or achievements
+// - islandSpot, clearingSpot: its place on the little island and on the big one, in proportion of the image (see pointOnImage in utils.js)
 export const BUILDINGS = [
   {
     id: 1,

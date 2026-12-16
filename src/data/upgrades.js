@@ -1,3 +1,9 @@
+// The upgrades of the shop. Each one is bought once, and multiplies something by its multiplier (the calculations are in rules.js).
+// - id: the number written in the save. Don't change it, or old saves give the wrong upgrade.
+// - type: what it multiplies. "click": the points per click, "global": the production of all buildings, "building": the production of one type.
+// - target: for a "building" upgrade, the id of that building. For the other types it is only there to read: the code doesn't use it.
+// - unlockAt: how many of that building the player must own before the upgrade shows in the shop (1 when it isn't given)
+// - icon: the name of its image, in Phaser and in public/assets/optimized/upgrades/
 const CLICK_UPGRADES = [
     {id: 1, type: "click", target: "clickPower", name: "Gloves", icon: "click-1", cost: 100, multiplier: 2.0, description: "Doubles the amount of points per click."},
     {id: 5, type: "click", target: "clickPower", name: "Iron Knuckles", icon: "click-2", cost: 1500, multiplier: 2.0, description: "Doubles the amount of points per click."},

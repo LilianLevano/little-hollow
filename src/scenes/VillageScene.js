@@ -23,11 +23,14 @@ import {
   textStyle,
 } from "../utils.js";
 
+// The big view of the island, opened over GameScene by the round button of the little island. GameScene goes on behind it, so points keep coming in.
+// Everything is drawn once, in create(): nothing can be bought while this view is open, so the buildings don't change.
 export default class VillageScene extends Phaser.Scene {
   constructor() {
     super("VillageScene");
   }
 
+  // data.buildings: the buildings of GameScene, with their counts
   create(data) {
     this.buildings = data.buildings;
 
@@ -36,6 +39,7 @@ export default class VillageScene extends Phaser.Scene {
       .centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
     this.cameras.main.fadeIn(250);
 
+    // The background covers the whole game, and is interactive: it catches the pointer, so nothing in GameScene can be hovered or clicked
     this.add
       .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x120a1f)
       .setOrigin(0)
@@ -53,6 +57,7 @@ export default class VillageScene extends Phaser.Scene {
       this.makeClearing(building);
     }
 
+    // The close button. The depth of a building is its y (see makeClearing), so GAME_HEIGHT is in front of all of them.
     makeRoundButton(
       this,
       BIG_VIEW_CLOSE_X,
@@ -82,6 +87,7 @@ export default class VillageScene extends Phaser.Scene {
         );
     }
 
+    // setDepth(y): a copy that stands lower on the screen is in front of the ones above it
     for (let i = 0; i < copies; i++) {
       const x = center.x + CLEARING_SLOTS[i][0] * CLEARING_WIDTH * scale;
       const y = center.y + CLEARING_SLOTS[i][1] * CLEARING_HEIGHT * scale;

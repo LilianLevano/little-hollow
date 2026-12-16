@@ -47,6 +47,7 @@ export function readSave() {
   }
 }
 
+// Removes the save, for Reset Game: the scene restarts, finds none, and begins a new game
 export function deleteSave() {
   try {
     localStorage.removeItem(SAVE_KEY);

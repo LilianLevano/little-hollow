@@ -17,6 +17,9 @@ import { setupHardwareWarning } from "./hwWarning.js";
 // ?bench=N in the URL starts the performance test (card 24) instead of the game
 const isBench = new URLSearchParams(window.location.search).has("bench");
 
+// AUTO: WebGL when the browser has it, Canvas otherwise. FIT: the canvas gets as big as the window allows, and keeps its 16:9 shape.
+// width and height are the pixels that are really drawn: 1920x1080, times RENDER_SCALE.
+// Only the first scene of the list starts on its own. The others wait until a scene starts them.
 const config = {
   type: Phaser.AUTO,
   parent: "game",

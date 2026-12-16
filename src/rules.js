@@ -54,5 +54,6 @@ export function isUpgradeAvailable(upgrade, buildings) {
   if (upgrade.bought) return false;
   if (upgrade.type !== "building") return true;
   const building = buildings.find((b) => b.id === upgrade.target);
+  // Without unlockAt, the first building of that type is enough
   return building.count >= (upgrade.unlockAt ?? 1);
 }

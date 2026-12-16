@@ -1,8 +1,12 @@
+// The banner that says hardware acceleration seems to be off. It is plain HTML (see index.html) placed over the game: Phaser doesn't draw it.
+
+// Set to 'true' in localStorage once the player closed the banner, so it doesn't come back at every visit
 const STORAGE_KEY = 'hwWarningDismissed';
 
 // 'software' when the browser draws without the graphics card, 'hardware' when it uses it,
 // 'unknown' when the browser hides the name of the graphics card
 function getRenderingMode() {
+  // failIfMajorPerformanceCaveat: the browser gives no context at all if it would be slow, so no strictGl means no graphics card
   const strictGl =
     document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }) ||
     document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
@@ -17,9 +21,11 @@ function getRenderingMode() {
   if (!debugInfo) return 'unknown';
 
   const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+  // These names are drivers that draw with the processor instead of a graphics card
   return /swiftshader|llvmpipe|software|basic render driver|softpipe/i.test(renderer) ? 'software' : 'hardware';
 }
 
+// True if the player already closed the banner. If the browser blocks localStorage, it counts as not closed.
 function wasDismissed() {
   try {
     return localStorage.getItem(STORAGE_KEY) === 'true';
@@ -28,6 +34,7 @@ function wasDismissed() {
   }
 }
 
+// Shows the banner until the player closes it. .hidden is the class that hides it (see style.css).
 function showWarning() {
   if (wasDismissed()) return;
 
@@ -42,10 +49,12 @@ function showWarning() {
     try {
       localStorage.setItem(STORAGE_KEY, 'true');
     } catch {
+      // localStorage is blocked: the banner will show again at the next visit
     }
   }, { once: true });
 }
 
+// Called once by main.js when the game is made: shows the banner if the browser draws without the graphics card
 export function setupHardwareWarning(game) {
   const mode = getRenderingMode();
 

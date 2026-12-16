@@ -1,9 +1,13 @@
 // The achievements, in the order of the grid. Each one unlocks when its condition returns true.
 // A condition gets the GameScene (game) and reads what it needs from it.
+// - id: the number written in the save. Don't change it, or old saves give the wrong achievement.
+// - icon: the name of its image, in Phaser and in public/assets/optimized/achievements/
+// - secret: true for the ones that show "???" until they are unlocked
 
 // One minute in milliseconds, the unit of playTime
 const MINUTE = 60 * 1000;
 
+// What each unlocked achievement adds to the production: 0.02 is +2 % (see getAchievementBonus in rules.js)
 export const ACHIEVEMENT_BONUS = 0.02;
 
 // How many buildings the player owns, all types together
