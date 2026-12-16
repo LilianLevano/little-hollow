@@ -97,7 +97,7 @@ Loopt het spel traag? Controleer of grafische versnelling aan staat in je browse
 | [pitchs/pitch 2.docx](docs/verslag/pitchs/pitch%202.docx) | Tweede pitch (18/11): stand van zaken en wat nog moest gebeuren |
 | [deelvragen/deelvraag 1.docx](docs/verslag/deelvragen/deelvraag%201.docx) | Wat Phaser doet en wat zelf geschreven is, per onderdeel |
 | [deelvragen/deelvraag 3.docx](docs/verslag/deelvragen/deelvraag%203.docx) | De anti-cheatmaatregelen, de cheatpogingen en de beperkingen |
-| [deelvragen/deelvraag 4.docx](docs/verslag/deelvragen/deelvraag%204.docx) | De prestatietest op de pc, met alleen bewegende sprites |
+| [deelvragen/deelvraag 4.docx](docs/verslag/deelvragen/deelvraag%204.docx) | De prestatietest op pc en laptop, met en zonder animaties, en alle pogingen |
 | [deelvragen/finale-verslag-little-hollow.docx](docs/verslag/deelvragen/finale-verslag-little-hollow.docx) | Het eindverslag: aanpak, resultaten per deelvraag, conclusie en bronnen |
 
 Deelvraag 2 heeft geen apart Word-document: de uitwerking staat in `SIMULATIE.md`.
